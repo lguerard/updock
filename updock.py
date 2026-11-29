@@ -1042,14 +1042,44 @@ def run_update(name, from_ntfy=False):
         finish_update(name, entry["ref"], old_image, old_version, ok, why, from_ntfy)
 
 
+def superseded_rollback_image(state, name, new_rollback_image):
+    """Pure: the image that stops being a way back when ``name``'s rollback
+    moves to ``new_rollback_image`` -- or None if it still is one (same image,
+    or another container's rollback)."""
+    rollbacks = state.get("rollback", {})
+    prev = (rollbacks.get(name) or {}).get("image")
+    if not prev or prev == new_rollback_image:
+        return None
+    if any((v or {}).get("image") == prev for k, v in rollbacks.items() if k != name):
+        return None
+    return prev
+
+
+def remove_unused_image(image_id):
+    """Delete an image no container uses (best effort, never raises).
+
+    Each update keeps the previous image as its way back; without this, every
+    older version stayed on disk forever (hundreds of GB on a busy server)."""
+    try:
+        if any(c.get("ImageID") == image_id for c in docker_get("/containers/json?all=1")):
+            return
+        ok, out = docker_cli("image", "rm", image_id, timeout=120)
+        log(f"removed superseded image {image_id[:19]}" if ok
+            else f"could not remove superseded image {image_id[:19]}: {out[-200:]}")
+    except Exception as exc:
+        log(f"could not remove superseded image {image_id[:19]}: {exc}")
+
+
 def finish_update(name, ref, old_image, old_version, recreated, why, from_ntfy):
     """Record and report an update; ``why`` is empty when it worked."""
     healthy = not why
     now = find_entry(name) or {}
     new_version = pretty(now.get("version")) or "?"
+    superseded = None
     with _state_lock:
         state = load_state()
         if recreated:  # the old image is a way back
+            superseded = superseded_rollback_image(state, name, old_image)
             state["rollback"][name] = {"image": old_image, "ref": ref,
                                        "version": old_version}
         if healthy:
@@ -1059,6 +1089,8 @@ def finish_update(name, ref, old_image, old_version, recreated, why, from_ntfy):
                 "latest": now.get("version"), "github": res.get("github"),
                 "url": res.get("url"), "checked": time.time()}
         save_state(state)
+    if superseded:  # two versions back: no button or page can return to it
+        remove_unused_image(superseded)
     rollback_btn = [http_button(_("btn.rollback"),
                                 action_url("rollback", name, old_image))] if recreated else []
     if healthy:
@@ -1521,6 +1553,12 @@ def selftest():
     assert parse_ref("lscr.io/linuxserver/sonarr:latest")[:3] == ("lscr.io", "linuxserver/sonarr", "latest")
     assert parse_ref("docker.io/valkey/valkey:9@sha256:ab")[3] == "sha256:ab"
     assert parse_ref("localhost:5000/x:1")[:3] == ("localhost:5000", "x", "1")
+    rb = {"rollback": {"app": {"image": "sha:v1"}, "other": {"image": "sha:shared"}}}
+    assert superseded_rollback_image(rb, "app", "sha:v2") == "sha:v1"
+    assert superseded_rollback_image(rb, "app", "sha:v1") is None       # same image
+    assert superseded_rollback_image(rb, "new", "sha:v9") is None       # first update
+    rb["rollback"]["app"]["image"] = "sha:shared"
+    assert superseded_rollback_image(rb, "app", "sha:v2") is None       # still another's way back
     assert bump_kind("4.0.15.2941-ls290", "4.0.20.3014-ls329") == "patch"
     assert bump_kind("4.0.15.2941-ls290", "4.0.15.2941-ls291") == "rebuild"
     assert bump_kind("1.2.3", "1.3.0") == "minor"
