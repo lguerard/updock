@@ -1,6 +1,16 @@
-# updock
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/banner-light.svg">
+    <img src="docs/banner-light.svg" alt="updock — Real releases for your Docker containers, one tap to update." width="840">
+  </picture>
+</p>
 
-> **What's updock?** Real releases for your Docker containers, one tap to update.
+<p align="center">
+  <a href="https://github.com/lguerard/updock/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/lguerard/updock/ci.yml?branch=main&style=flat-square&label=CI&color=15805A" alt="CI status"></a>
+  <a href="https://github.com/lguerard/updock/releases"><img src="https://img.shields.io/github/v/release/lguerard/updock?style=flat-square&label=release&color=171614" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-635F58?style=flat-square" alt="MIT License"></a>
+</p>
 
 Your containers run on `latest`, so every update checker you've tried tells you
 *"a new image is available"* every other day: same version, rebuilt image. updock
