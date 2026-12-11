@@ -563,7 +563,7 @@ const I18N = {
     update_safe: (n) => `Update ${n} safe`,
     stacks_title: "Your stacks",
     stack_ready: (n) => `${n} ready`,
-    stack_recreate: (n) => `${n} to recreate`,
+    stack_recreate: (n) => `${n} to recreate`, stack_error: (n) => `${n} error${n > 1 ? "s" : ""}`,
     stack_current: "All current",
     empty: "No matching containers.",
     foot: (t) => `Automatic checks: ${t}`, change: "Change",
@@ -615,7 +615,7 @@ const I18N = {
     update_safe: (n) => `Mettre à jour (${n})`,
     stacks_title: "Vos stacks",
     stack_ready: (n) => `${n} prête${n > 1 ? "s" : ""}`,
-    stack_recreate: (n) => `${n} à recréer`,
+    stack_recreate: (n) => `${n} à recréer`, stack_error: (n) => `${n} erreur${n > 1 ? "s" : ""}`,
     stack_current: "À jour",
     empty: "Aucun conteneur ici.",
     foot: (t) => `Vérification automatique : ${t}`, change: "Modifier",
@@ -869,7 +869,7 @@ function cardJobHtml(c) {
 function releaseCard(c, total) {
   const isCaution = c.kind === "major" || c.breaking;
   const isWide = total === 1 || (total % 2 === 1 && isCaution);
-  const pillKind = c.kind || (c.status === "rebuild" ? "rebuild" : "patch");
+  const pillKind = c.kind || (c.status === "rebuild" ? "rebuild" : isUpdate(c) ? "patch" : "");
   const srcText = c.source && SOURCE_MAP[c.source] ? SOURCE_MAP[c.source] : "";
   const notesHtml = c.notes ? formatNotes(c.notes, 3) : "";
 
@@ -900,7 +900,7 @@ function releaseCard(c, total) {
           <div class="rc-ref">${esc(c.project)} · ${esc(c.ref)}</div>
         </div>
       </div>
-      <span class="badge ${esc(pillKind)}">${esc(kindLabel(pillKind))}</span>
+      ${pillKind ? `<span class="badge ${esc(pillKind)}">${esc(kindLabel(pillKind))}</span>` : ""}
     </div>
     <div class="ticket">
       ${versionTicketHtml(c)}
@@ -1201,9 +1201,10 @@ function render() {
   $("#list").innerHTML = names.length ? `<div class="stacks-grid">${names.map((g) => {
     const rows = groups[g].slice().sort((a, b) => (STATUS_ORDER[a.status] ?? 9) - (STATUS_ORDER[b.status] ?? 9) || a.name.localeCompare(b.name));
     const readyN = rows.filter(isUpdate).length;
-    const recN = rows.filter((r) => ["recreate", "error"].includes(r.status)).length;
-    const sumTxt = recN ? T.stack_recreate(recN) : readyN ? T.stack_ready(readyN) : T.stack_current;
-    const sumCol = recN ? "var(--warn)" : readyN ? "var(--brand)" : "var(--muted)";
+    const recN = rows.filter((r) => r.status === "recreate").length;
+    const errN = rows.filter((r) => r.status === "error").length;
+    const sumTxt = recN ? T.stack_recreate(recN) : errN ? T.stack_error(errN) : readyN ? T.stack_ready(readyN) : T.stack_current;
+    const sumCol = recN || errN ? "var(--warn)" : readyN ? "var(--brand)" : "var(--muted)";
     return `<div class="stack-card"><div class="stack-h"><b>${esc(g)}</b><span style="color:${sumCol}">${esc(sumTxt)}</span></div>${rows.map(stackRowHtml).join("")}</div>`;
   }).join("")}</div>` : `<div class="empty">${esc(T.empty)}</div>`;
 
