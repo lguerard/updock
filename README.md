@@ -77,7 +77,9 @@ services:
 > runs `docker compose pull` and `up -d` with the compose files recorded in the
 > container's labels (absolute host paths). Those files, and anything they refer
 > to with a relative path, must be visible inside updock at the very same path.
-> Read-only is enough.
+> Read-only is enough. An override file deleted from a mounted folder since the
+> stack was started is left out, as `docker compose` on the host would; the
+> main compose file has to be there.
 
 ## How a version is worked out
 

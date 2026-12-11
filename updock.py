@@ -164,8 +164,14 @@ MESSAGES = {
     "err.impossible": ("{name}: {action} not possible", "{name} : {action} impossible"),
     "err.not_compose": ("container not found or not managed by docker compose",
                         "conteneur introuvable ou non géré par docker compose"),
-    "err.files_hidden": ("compose files not visible from updock: {files}",
-                         "fichiers compose invisibles depuis updock : {files}"),
+    "err.files_hidden": ("compose files not visible from updock: {files}. Mount their "
+                         "folder in updock, read-only, at the same path.",
+                         "fichiers compose invisibles depuis updock : {files}. Monte leur "
+                         "dossier dans updock, en lecture seule, au même chemin."),
+    "err.files_gone": ("main compose file deleted on the host: {files}. Start the stack "
+                       "again with its current files (docker compose up -d --force-recreate).",
+                       "fichier compose principal supprimé sur l'hôte : {files}. Relance le "
+                       "stack avec ses fichiers actuels (docker compose up -d --force-recreate)."),
     "err.rate_check": ("registry rate limit reached, will retry at the next check",
                        "limite de requêtes du registre atteinte, nouvel essai à la prochaine vérification"),
     "err.429": ("registry download limit reached (Docker Hub): try again in a few hours",
@@ -1002,17 +1008,65 @@ def start_job(target, name, *args):
     return True
 
 
+def _mount_points():
+    """Directories mounted into this container (not the root filesystem)."""
+    try:
+        with open("/proc/self/mountinfo") as f:
+            points = [line.split()[4] for line in f if len(line.split()) > 4]
+    except OSError:
+        return []
+    return [re.sub(r"\\(\d{3})", lambda m: chr(int(m.group(1), 8)), p)
+            for p in points if p != "/"]
+
+
+def split_missing(files, exists=os.path.exists, mounts=None):
+    """(gone, hidden) among ``files`` that updock cannot read. A file under a
+    folder mounted into updock is really gone from the host (deleted or
+    renamed since the stack was started); any other one is just not mounted."""
+    mounts = _mount_points() if mounts is None else mounts
+    gone, hidden = [], []
+    for f in files:
+        if not exists(f):
+            under = any(f.startswith(m.rstrip("/") + "/") for m in mounts)
+            (gone if under else hidden).append(f)
+    return gone, hidden
+
+
+def without_files(c, drop):
+    """compose args ``c`` without the ``-f`` options for ``drop``."""
+    args, it = [], iter(c["args"])
+    for a in it:
+        if a == "-f":
+            f = next(it)
+            if f not in drop:
+                args += ["-f", f]
+        else:
+            args.append(a)
+    return dict(c, args=args, files=[f for f in c["files"] if f not in drop])
+
+
 def _compose_ready(name, action, entry, notify_failure):
-    """compose args for ``entry``, or None after reporting why not."""
+    """compose args for ``entry``, or None after reporting why not.
+
+    A compose file deleted on the host since the stack was started is left
+    out, as ``docker compose`` run by hand on the host would: the container
+    is recreated without it, which also refreshes its labels. Not when it is
+    the main file: the overrides alone would describe another service."""
     why = None
-    if not entry or not entry.get("compose"):
+    c = entry.get("compose") if entry else None
+    if not c:
         why = _("err.not_compose")
     else:
-        missing = [f for f in entry["compose"]["files"] if not os.path.exists(f)]
-        if missing:
-            why = _("err.files_hidden", files=", ".join(missing))
+        gone, hidden = split_missing(c["files"])
+        if hidden:
+            why = _("err.files_hidden", files=", ".join(hidden))
+        elif c["files"][0] in gone:
+            why = _("err.files_gone", files=c["files"][0])
+        elif gone:
+            log(f"{name}: leaving out compose files deleted on the host: {', '.join(gone)}")
+            c = without_files(c, gone)
     if not why:
-        return entry["compose"]
+        return c
     set_job(name, action, "failed", why)
     if notify_failure:
         notify(_("err.impossible", name=name, action=_("job." + action)), why, ["x"], 4)
@@ -1665,6 +1719,16 @@ def selftest():
     assert "docker compose -p 'my stack' up -d --no-deps updock" in sc
     assert sc.rstrip().endswith('echo "updock-exit 2"') and "sha256:old" in sc
     assert "--pull never updock" in self_script("rollback", "updock", "r", c, "o", "sha256:p")
+    files = ["/srv/stack/compose.yaml", "/srv/overrides/x.yml", "/home/u/y.yml"]
+    on_disk = {"/srv/stack/compose.yaml"}
+    assert split_missing(files, on_disk.__contains__, ["/srv", "/etc/hosts"]) == \
+        (["/srv/overrides/x.yml"], ["/home/u/y.yml"])
+    c = compose_args({"com.docker.compose.project": "p", "com.docker.compose.service": "s",
+                      "com.docker.compose.project.working_dir": "/srv/stack",
+                      "com.docker.compose.project.config_files": ",".join(files[:2])})
+    c2 = without_files(c, ["/srv/overrides/x.yml"])
+    assert c2["args"] == ["compose", "-p", "p", "--project-directory", "/srv/stack",
+                          "-f", "/srv/stack/compose.yaml"] and c2["files"] == files[:1]
     print("selftest ok")
 
 
