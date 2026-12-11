@@ -819,11 +819,11 @@ def current_result(entry, gh):
     releases = []
     if gh and not env_version(entry["config"], entry["repo"]):
         releases = github_releases(gh)  # to verify (or replace) the label
-    version, _ = resolve_version(entry["config"], entry["repo"], releases,
-                                 entry["created"], _refresher(gh))
+    version, how = resolve_version(entry["config"], entry["repo"], releases,
+                                   entry["created"], _refresher(gh))
     release = find_release(releases, version) if version and releases else None
     return {"status": "current", "current": version, "latest": version,
-            "github": gh, "url": release_url(gh, release)}
+            "source": how, "github": gh, "url": release_url(gh, release)}
 
 
 def assess(entry, remote_digest, remote_config, gh):
@@ -1353,6 +1353,7 @@ def row(entry, res, state):
            "can_rollback": name in state["rollback"] and bool(entry.get("compose")),
            "rollback_to": pretty(state["rollback"].get(name, {}).get("version")),
            "checked": res.get("checked") if res else None,
+           "source": (res or {}).get("source"),
            "warning": (res or {}).get("warning", "")}
     if entry["skip"] in ("stale", "deleted"):
         out.update(status="recreate", reason=_("skip." + entry["skip"]))

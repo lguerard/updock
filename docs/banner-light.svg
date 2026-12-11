@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 168" fill="none" role="img" aria-label="updock — Real releases for your Docker containers, one tap to update.">
+  <rect x="1" y="1" width="838" height="166" rx="18" fill="#F4F2ED" stroke="#E2DDD3" stroke-width="1.5"/>
+  <rect x="36" y="58" width="52" height="52" rx="15" fill="#D4522A"/>
+  <path d="M51 90a11 11 0 0 0 22 0" stroke="#FFFDF9" stroke-width="3.6" stroke-linecap="round" opacity="0.78"/>
+  <path d="M62 70v19m0-19-7.5 7.5M62 70l7.5 7.5" stroke="#FFFDF9" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="108" y="80" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="36" font-weight="750" letter-spacing="-1.2" fill="#171614">updock</text>
+  <text x="108" y="106" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="14.5" font-weight="500" fill="#635F58">Real releases for your Docker containers, one tap to update.</text>
+  <rect x="568" y="44" width="236" height="80" rx="14" fill="#FFFFFF" stroke="#E5E0D5" stroke-width="1.2"/>
+  <text x="586" y="75" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="14.5" font-weight="700" fill="#171614">jellyfin</text>
+  <rect x="728" y="59" width="58" height="22" rx="11" fill="#E6F5EE"/>
+  <text x="757" y="74" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="12" font-weight="650" fill="#15805A">Patch</text>
+  <text x="586" y="105" font-family="ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-size="13.5" fill="#635F58">10.11.4 → 10.11.<tspan font-weight="700" fill="#15805A">5</tspan></text>
+</svg>
