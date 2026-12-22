@@ -179,6 +179,11 @@ MESSAGES = {
     "err.disk": ("disk full: free some space and try again",
                  "disque plein : libère de la place puis réessaie"),
     "err.not_found": ("image not found on the registry", "image introuvable sur le registre"),
+    "err.image_gone": ("the previous image is no longer on this server (pruned?)",
+                       "l'image précédente n'est plus sur le serveur (nettoyée ?)"),
+    "err.timeout": ("docker did not answer in time", "docker n'a pas répondu à temps"),
+    "err.internal": ("unexpected error: {why}", "erreur inattendue : {why}"),
+    "job.same": ("already up to date", "déjà à jour"),
     "err.port": ("port already used by another container",
                  "port déjà utilisé par un autre conteneur"),
     "err.compose": ("docker compose failed", "docker compose a échoué"),
@@ -283,8 +288,13 @@ def docker_cli(*args, cwd=None, timeout=900):
     ``cwd`` is also exported as PWD: the root compose file mounts ``${PWD}``,
     which must resolve to the stack directory as it does on the host."""
     env = dict(os.environ, PWD=cwd) if cwd else None
-    proc = subprocess.run(["docker", *args], capture_output=True, text=True,
-                          timeout=timeout, cwd=cwd, env=env)
+    try:
+        proc = subprocess.run(["docker", *args], capture_output=True, text=True,
+                              timeout=timeout, cwd=cwd, env=env)
+    except subprocess.TimeoutExpired:
+        return False, _("err.timeout")
+    except OSError as exc:  # e.g. the project directory is not mounted
+        return False, str(exc)
     out = (proc.stdout + proc.stderr).strip()
     return proc.returncode == 0, out[-1500:]
 
@@ -568,11 +578,19 @@ def github_releases(gh_repo, max_age=None):
                "User-Agent": "updock"}
     if GITHUB_TOKEN:
         headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
-    status, _, body = http_req(
-        f"https://api.github.com/repos/{gh_repo}/releases?per_page=30", headers)
-    releases = json.loads(body) if status == 200 else []
-    if status != 200:
+    url = f"https://api.github.com/repos/{gh_repo}/releases?per_page=30"
+    try:
+        status, hdrs, body = http_req(url, headers)
+        moved = hdrs.get("Location") or "" if status in (301, 302, 307, 308) else ""
+        if moved.startswith("https://api.github.com/"):  # renamed repository
+            status, hdrs, body = http_req(moved, headers)
+        releases = json.loads(body) if status == 200 else None
+    except (OSError, ValueError) as exc:
+        status, releases = str(exc), None
+    if releases is None:
+        # Keep the list we had: without it, versions would be guessed anew.
         log(f"github {gh_repo}: HTTP {status}")
+        releases = cached[1] if cached else []
     releases = [r for r in releases if not r.get("draft")]
     _gh_cache[gh_repo] = (time.time() + (6 if status == 200 else 1) * 3600,
                           releases, time.time())
@@ -608,11 +626,18 @@ def latest_release(releases):
 
 def notes_excerpt(body, limit=700):
     """Release notes as plain text, trimmed for a phone notification."""
-    text = re.sub(r"<!--.*?-->", "", body or "", flags=re.S)
+    text = re.sub(r"<!--.*?-->", "", (body or "").replace("\r", ""), flags=re.S)
+    text = re.sub(r"</?[a-zA-Z][^<>]*>", "", text)               # HTML tags
     text = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", text)            # images
     text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)         # links
     text = re.sub(r"^#+\s*", "", text, flags=re.M)               # headings
     text = re.sub(r"\*\*|__|`", "", text)
+    # Boilerplate: linuxserver.io's CI report, GitHub's compare link, and
+    # the commit hash some projects put in front of every line.
+    text = re.sub(r"^CI Report:[ \t]*\n+(?:(?:N/A|https?://\S+)[ \t]*(?:\n|$))?", "", text, flags=re.M)
+    text = re.sub(r"^Full Changelog:.*$", "", text, flags=re.M)
+    text = re.sub(r"^(\s*[-*•]\s+)?(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{6,40}:?\s+(?=\S)",
+                  r"\1", text, flags=re.M)
     text = re.sub(r"\n{3,}", "\n\n", text).strip()
     return text if len(text) <= limit else text[:limit].rsplit("\n", 1)[0] + "\n…"
 
@@ -658,9 +683,10 @@ def action_url(action, container, extra=""):
 # --- ntfy ---------------------------------------------------------------------------
 
 def notify(title, message, tags=(), priority=3, actions=(), click=None):
+    """Send a notification; False if ntfy did not take it (never raises)."""
     if not NTFY_TOPIC:
         log(f"(ntfy disabled) {title}: {message}")
-        return
+        return True
     payload = {"topic": NTFY_TOPIC, "title": title, "message": message,
                "tags": list(tags), "priority": priority,
                "actions": list(actions)}
@@ -669,10 +695,15 @@ def notify(title, message, tags=(), priority=3, actions=(), click=None):
     headers = {"Content-Type": "application/json"}
     if NTFY_TOKEN:
         headers["Authorization"] = f"Bearer {NTFY_TOKEN}"
-    status, _, body = http_req(NTFY_URL, headers,
-                               json.dumps(payload).encode(), "POST")
+    try:
+        status, _, body = http_req(NTFY_URL, headers,
+                                   json.dumps(payload).encode(), "POST")
+    except OSError as exc:
+        log(f"ntfy: {exc}")
+        return False
     if status >= 300:
         log(f"ntfy: HTTP {status} {body[:200]!r}")
+    return status < 300
 
 
 def http_button(label, url):
@@ -905,7 +936,7 @@ def announce(entry, res):
     actions.append(http_button(_("btn.ignore"), action_url("ignore", name, res["digest"])))
     priority = 4 if res["breaking"] else 3
     tags = ["warning"] if res["breaking"] else ["package"]
-    notify(title, "\n".join(lines), tags, priority, actions, res.get("url"))
+    return notify(title, "\n".join(lines), tags, priority, actions, res.get("url"))
 
 
 _check_lock = threading.Lock()
@@ -960,7 +991,12 @@ def _check():
         save_state(state)
     for entry, res in fresh:
         log(f"{entry['name']}: {res['current']} -> {res['latest']} ({res['kind']})")
-        announce(entry, res)
+        if not announce(entry, res):  # not delivered: try again next check
+            with _state_lock:
+                state = load_state()
+                if state["notified"].get(entry["name"]) == res["digest"]:
+                    del state["notified"][entry["name"]]
+                    save_state(state)
     log(f"check done, {len(fresh)} new release(s)")
 
 
@@ -969,33 +1005,44 @@ def _check():
 jobs = {}  # name -> {"action", "state": running|done|failed, "msg", "t"}
 
 
-def set_job(name, action, state, msg=""):
-    jobs[name] = {"action": action, "state": state, "msg": msg, "t": time.time()}
+def set_job(name, action, state, msg="", undo=False):
+    """``undo``: this very job replaced the image, rolling back undoes it."""
+    jobs[name] = {"action": action, "state": state, "msg": msg, "undo": undo,
+                  "t": time.time()}
 
 
 def container_state(name):
+    """State of a container, with its RestartCount (which Docker keeps
+    outside of "State")."""
     try:
-        return docker_get(f"/containers/{name}/json")["State"]
+        info = docker_get(f"/containers/{name}/json")
     except RuntimeError:
         return {}  # mid-recreate: the container briefly does not exist
+    return dict(info["State"], RestartCount=info.get("RestartCount", 0))
 
 
 def wait_healthy(name):
-    """True once the container runs (and is healthy, if it has a check)."""
+    """True once the container runs (and is healthy, if it has a check)
+    and stays up 10 s. One restart is forgiven (a service waiting for its
+    database); three are a crash loop."""
     deadline = time.time() + HEALTH_TIMEOUT
     while time.time() < deadline:
         st = container_state(name)
-        health = (st.get("Health") or {}).get("Status")
-        if st.get("Running") and st.get("RestartCount", 0) == 0 and \
-                health in (None, "healthy"):
-            time.sleep(10)  # still up 10 s later = not a crash loop
-            st = container_state(name)
-            if st.get("Running") and st.get("RestartCount", 0) == 0:
-                return True
-        if st.get("Status") in ("exited", "dead"):
+        if st.get("Status") in ("exited", "dead") or st.get("RestartCount", 0) >= 3:
             return False
+        if _up(st):
+            time.sleep(10)
+            later = container_state(name)
+            if _up(later) and later.get("StartedAt") == st.get("StartedAt"):
+                return True
+            continue
         time.sleep(5)
     return False
+
+
+def _up(st):
+    return bool(st.get("Running")) and not st.get("Restarting") and \
+        (st.get("Health") or {}).get("Status") in (None, "healthy")
 
 
 def start_job(target, name, *args):
@@ -1003,8 +1050,16 @@ def start_job(target, name, *args):
     container. Returns False if one is already running."""
     if jobs.get(name, {}).get("state") in ("queued", "running"):
         return False
-    set_job(name, target.__name__.removeprefix("run_"), "queued")
-    threading.Thread(target=target, args=(name, *args), daemon=True).start()
+    action = target.__name__.removeprefix("run_")
+    set_job(name, action, "queued")
+
+    def guarded():
+        try:
+            target(name, *args)
+        except Exception as exc:  # or the job would stay "running" forever
+            log(f"{name}: {action} crashed: {exc!r}")
+            set_job(name, action, "failed", _("err.internal", why=str(exc)[:200]))
+    threading.Thread(target=guarded, daemon=True).start()
     return True
 
 
@@ -1129,15 +1184,21 @@ def finish_update(name, ref, old_image, old_version, recreated, why, from_ntfy):
     healthy = not why
     now = find_entry(name) or {}
     new_version = pretty(now.get("version")) or "?"
+    # Nothing new was pulled (a second tap on the same notification): the
+    # way back must stay the image from before, not the running one.
+    changed = recreated and now.get("image_id") != old_image
     superseded = None
     with _state_lock:
         state = load_state()
-        if recreated:  # the old image is a way back
+        res = state.get("results", {}).get(name, {})
+        if changed:  # the old image is a way back
             superseded = superseded_rollback_image(state, name, old_image)
-            state["rollback"][name] = {"image": old_image, "ref": ref,
-                                       "version": old_version}
+            digests = now.get("digests") or [res.get("digest", "")]
+            state["rollback"][name] = {
+                "image": old_image, "ref": ref, "version": old_version,
+                # what a rollback runs away from, to ignore it afterwards
+                "from": res["digest"] if res.get("digest") in digests else digests[0]}
         if healthy:
-            res = state.get("results", {}).get(name, {})
             state.setdefault("results", {})[name] = {
                 "status": "current", "current": now.get("version"),
                 "latest": now.get("version"), "github": res.get("github"),
@@ -1146,28 +1207,33 @@ def finish_update(name, ref, old_image, old_version, recreated, why, from_ntfy):
     if superseded:  # two versions back: no button or page can return to it
         remove_unused_image(superseded)
     rollback_btn = [http_button(_("btn.rollback"),
-                                action_url("rollback", name, old_image))] if recreated else []
+                                action_url("rollback", name, old_image))] if changed else []
     if healthy:
         log(f"{name}: updated to {new_version}")
-        set_job(name, "update", "done", f"{pretty(old_version) or '?'} → {new_version}")
+        set_job(name, "update", "done", f"{pretty(old_version) or '?'} → {new_version}"
+                if changed or not recreated else _("job.same"), changed)
         if from_ntfy:
             notify(_("updated.title", name=name),
                    _("updated.body", old=pretty(old_version) or "?", new=new_version),
                    ["white_check_mark"], 3, rollback_btn)
         return
-    set_job(name, "update", "failed", why)
+    set_job(name, "update", "failed", why, changed)
     notify(_("failed.title", name=name), why, ["x"], 5, rollback_btn)
 
 
 def friendly_error(out):
     """The useful part of a failed docker command, in plain words."""
     low = out.lower()
-    if "429" in out or "too many requests" in low:
+    if "too many requests" in low or "toomanyrequests" in low or \
+            re.search(r"\b(status|http)\b[^\n]{0,20}\b429\b", low):
         return _("err.429")
     if "no space left" in low:
         return _("err.disk")
-    if "manifest unknown" in low or "not found" in low:
+    if re.search(r"manifest unknown|manifest for .* not found|repository does not exist"
+                 r"|failed to resolve reference .*not found", low):
         return _("err.not_found")
+    if "no such image" in low:
+        return _("err.image_gone")
     if "port is already allocated" in low:
         return _("err.port")
     lines = [l.strip() for l in out.splitlines() if l.strip()]
@@ -1206,16 +1272,33 @@ def finish_rollback(name, old_image, old_version, why, from_ntfy):
         set_job(name, "rollback", "done", _("job.back_to", version=version))
         with _state_lock:
             state = load_state()
-            state["ignored"][name] = state["notified"].get(name, "")
-            state["rollback"].pop(name, None)
-            state.get("results", {}).pop(name, None)  # re-checked next run
+            saved = state["rollback"].pop(name, None) or {}
+            state["ignored"][name] = saved.get("from") or state["notified"].get(name, "")
+            state.get("results", {}).pop(name, None)
             save_state(state)
+        recheck(name)
         if from_ntfy:
             notify(_("rolledback.title", name=name),
                    _("rolledback.body", version=version), ["leftwards_arrow_with_hook"], 3)
     else:
         set_job(name, "rollback", "failed", why)
         notify(_("rollback_failed.title", name=name), why, ["x"], 5)
+
+
+def recheck(name):
+    """Refresh one container's result right away, without notifying."""
+    try:
+        entry = find_entry(name)
+        if not entry or entry["skip"]:
+            return
+        res = dict(check_entry(entry), checked=time.time())
+    except Exception as exc:  # the next scheduled check will do
+        log(f"{name}: {exc}")
+        return
+    with _state_lock:
+        state = load_state()
+        state.setdefault("results", {})[name] = res
+        save_state(state)
 
 
 def run_recreate(name):
@@ -1333,6 +1416,8 @@ def _helper_running():
         return docker_get(f"/containers/{SELF_HELPER}/json")["State"].get("Running")
     except RuntimeError:
         return False
+    except OSError:
+        return True  # docker is restarting: ask again
 
 
 def finish_self_job():
@@ -1686,6 +1771,19 @@ def selftest():
     assert norm_tag("version-2.0") == "2.0" and norm_tag("vision") == "vision"
     assert BREAKING.search("## Breaking Changes\n- foo")
     assert "link" in notes_excerpt("## Title\nsee [link](http://x)")
+    # GitHub: a renamed repository is followed, a failure keeps the known list.
+    def fake(url, *a, **k):
+        if "/old/" in url:
+            return 301, {"Location": "https://api.github.com/repositories/1/releases"}, b""
+        return 200, {}, b'[{"tag_name": "v1"}]'
+    globals()["http_req"] = fake
+    try:
+        assert github_releases("old/name")[0]["tag_name"] == "v1"
+        globals()["http_req"] = lambda *a, **k: (403, {}, b"{}")
+        assert github_releases("old/name", max_age=0)[0]["tag_name"] == "v1"
+    finally:
+        globals()["http_req"] = _saved
+        _gh_cache.pop("old/name", None)
     global SECRET
     SECRET = b"test"
     st = {"used": {}}
@@ -1698,6 +1796,15 @@ def selftest():
     assert pretty(None) is None and pretty("pg16") == "pg16"
     assert "Docker Hub" in friendly_error("x 429 Too Many Requests")
     assert friendly_error("a\nError: boom\n") == "Error: boom"
+    assert friendly_error("network sha256:ab429cd not found") == "network sha256:ab429cd not found"
+    assert friendly_error("received unexpected HTTP status: 429") == _("err.429")
+    assert friendly_error("manifest unknown") == _("err.not_found")
+    lsio = ("**CI Report:**\r\n\r\nN/A\r\n\r\n**LinuxServer Changes:**\r\n\r\n"
+            "Rebase to Alpine 3.22\r\n\r\n**Remote Changes:**\r\n\r\n"
+            "- b0b577 Translations updated\r\n- deadline 2026 kept\r\n<details>x</details>")
+    assert notes_excerpt(lsio) == ("LinuxServer Changes:\n\nRebase to Alpine 3.22\n\n"
+                                   "Remote Changes:\n\n- Translations updated\n"
+                                   "- deadline 2026 kept\nx"), notes_excerpt(lsio)
     assert parse_schedule("3:30, 15:00") == [(None, 3, 30), (None, 15, 0)]
     night = datetime(2026, 10, 19, 23, 0)  # a Monday
     assert seconds_until_next(parse_schedule("03:30"), night) == 4.5 * 3600
