@@ -374,6 +374,11 @@ a { color: inherit; text-decoration: none; }
   animation: rise 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes rise { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.overlay.still, .overlay.still .sheet { animation: none; }
+.sheet:focus { outline: none; }
+.stack-row:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.notes-h { font-weight: 600; margin: 10px 0 4px; }
+.notes-h:first-child { margin-top: 0; }
 .sheet-handle { display: none; justify-content: center; padding: 10px 0 2px; }
 .sheet-handle span { width: 36px; height: 4px; border-radius: 999px; background: var(--pill-bg); }
 .sheet-head {
@@ -467,6 +472,7 @@ a { color: inherit; text-decoration: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation-duration: 2s !important; }
+  .overlay, .sheet { animation: none !important; }
 }
 </style>
 </head>
@@ -534,6 +540,14 @@ a { color: inherit; text-decoration: none; }
 "use strict";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/* Only touch the page when something changed: a redraw every 2 s during an
+   update would lose keyboard focus and restart the animations. */
+function setHtml(el, html) {
+  if (el._html === html) return false;
+  el._html = html;
+  el.innerHTML = html;
+  return true;
+}
 const icon = (id) => `<svg><use href="#i-${id}"/></svg>`;
 
 const I18N = {
@@ -551,7 +565,7 @@ const I18N = {
     queued: "queued…", failed: "failed: ",
     b_update: "Update", b_review: "Review & update", b_details: "Full details", b_recreate: "Recreate",
     b_rollback_to: (v) => `Back to ${v}`, b_confirm_rb: "Confirm rollback?", b_prev: "previous",
-    b_undo: "Undo", b_ignore: "Ignore", b_notes_link: "GitHub", b_close: "Close",
+    b_undo: "Roll back", b_retry: "Retry", b_ignore: "Ignore", b_notes_link: "GitHub", b_close: "Close",
     breaking: "Possible breaking changes — review notes before updating.",
     guard_label: "I've read the release notes & backed up my config",
     p_recreate: "recreate", p_ignored: "ignored", p_error: "error", p_self: "self",
@@ -603,10 +617,10 @@ const I18N = {
     queued: "en file…", failed: "échec : ",
     b_update: "Mettre à jour", b_review: "Examiner", b_details: "Détails", b_recreate: "Recréer",
     b_rollback_to: (v) => `Revenir à ${v}`, b_confirm_rb: "Confirmer le retour ?", b_prev: "précédente",
-    b_undo: "Annuler", b_ignore: "Ignorer", b_notes_link: "GitHub", b_close: "Fermer",
+    b_undo: "Revenir en arrière", b_retry: "Réessayer", b_ignore: "Ignorer", b_notes_link: "GitHub", b_close: "Fermer",
     breaking: "Changements cassants possibles : lis les notes avant.",
     guard_label: "J'ai lu les notes de version et sauvegardé ma config",
-    p_recreate: "à recréer", p_ignored: "ignorée", p_error: "erreur", p_self: "soi",
+    p_recreate: "à recréer", p_ignored: "ignorée", p_error: "erreur", p_self: "lui-même",
     sub: (a) => `Vérifié ${a}`,
     n_updates: (n) => `${n} mise${n > 1 ? "s" : ""} à jour en attente.`,
     all_good: "Tout est à jour.",
@@ -724,12 +738,18 @@ function untilTime(t) {
   const d = new Date(t * 1000);
   const tm = d.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
   const today = new Date().toDateString() === d.toDateString();
-  return today ? tm : `${T.tomorrow} ${tm}`;
+  if (today) return tm;
+  const next = new Date();
+  next.setDate(next.getDate() + 1);
+  const day = next.toDateString() === d.toDateString() ? T.tomorrow : d.toLocaleDateString(LOCALE, { weekday: "long" });
+  return `${day} ${tm}`;
 }
 
 function untilCompact(t) {
   if (!t) return "—";
-  return new Date(t * 1000).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit", hour12: false });
+  const d = new Date(t * 1000);
+  const tm = d.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit", hour12: false });
+  return t * 1000 - Date.now() < 86400000 ? tm : `${d.toLocaleDateString(LOCALE, { weekday: "short" })} ${tm}`;
 }
 
 async function api(path, method = "GET") {
@@ -788,10 +808,12 @@ async function executeBatch() {
   batchOpen = false;
   renderSheets();
   if (!list.length) return;
+  const failed = [];
   for (const c of list) {
-    try { await api(`/api/update/${encodeURIComponent(c.name)}`, "POST"); } catch (e) { toast(`${c.name}: ${e.message}`, true); }
+    try { await api(`/api/update/${encodeURIComponent(c.name)}`, "POST"); } catch (e) { failed.push(`${c.name}: ${e.message}`); }
   }
-  toast(T.queued_all(list.length));
+  if (failed.length) toast(failed.join(" · "), true);
+  else toast(T.queued_all(list.length));
   load();
 }
 
@@ -823,31 +845,42 @@ function inlineCodeEsc(s) {
   return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 }
 
-function formatNotes(notes, maxBullets = 0) {
-  if (!notes) return "";
-  const lines = String(notes).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  const bullets = [];
-  const other = [];
-  for (const line of lines) {
-    if (/^#{1,4}\s+/.test(line)) continue;
-    const m = line.match(/^[-*•]\s+(.+)/);
-    if (m) bullets.push(m[1]);
-    else other.push(line);
+function formatNotes(notes, maxLines = 0) {
+  const lines = String(notes || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const bullet = (l) => l.match(/^[-*•]\s+(.+)/)?.[1];
+  const li = (l) => `<li><span>${inlineCodeEsc(l)}</span></li>`;
+  const isHead = (l) => !bullet(l) && l.length < 60 && l.endsWith(":");
+  if (maxLines > 0) {  // card preview: the changes themselves, no headings
+    const body = lines.filter((l) => !isHead(l) && l !== "…");
+    const bullets = body.map(bullet).filter(Boolean);
+    const shown = (bullets.length ? bullets : body).slice(0, maxLines);
+    return shown.length ? `<ul class="bullets">${shown.map(li).join("")}</ul>` : "";
   }
-  if (bullets.length) {
-    const shown = maxBullets > 0 ? bullets.slice(0, maxBullets) : bullets;
-    return `<ul class="bullets">${shown.map((b) => `<li><span>${inlineCodeEsc(b)}</span></li>`).join("")}</ul>`;
+  let html = "", list = [];
+  const flush = () => { if (list.length) html += `<ul class="bullets">${list.map(li).join("")}</ul>`; list = []; };
+  for (const l of lines) {
+    if (bullet(l)) { list.push(bullet(l)); continue; }
+    flush();
+    html += `<div class="${isHead(l) ? "notes-h" : "notes-prose"}">${inlineCodeEsc(l)}</div>`;
   }
-  if (maxBullets > 0) {
-    const shown = other.slice(0, maxBullets);
-    return `<ul class="bullets">${shown.map((l) => `<li><span>${inlineCodeEsc(l)}</span></li>`).join("")}</ul>`;
-  }
-  return `<div class="notes-prose">${inlineCodeEsc(notes)}</div>`;
+  flush();
+  return html;
+}
+
+/* A major or breaking update goes through the detail sheet first. */
+function updateBtn(c, label = T.b_update) {
+  return c.kind === "major" || c.breaking
+    ? `<button class="pill-btn sm caution" type="button" data-open-detail="${esc(c.name)}">${esc(T.b_review)}</button>`
+    : `<button class="pill-btn sm cta" type="button" data-act="update" data-name="${esc(c.name)}">${icon("up")}<span>${esc(label)}</span></button>`;
 }
 
 function cardJobHtml(c) {
   const j = c.job;
   if (!j) return "";
+  // Only when this very update changed the image: after a failed download,
+  // rolling back would undo an older, unrelated update.
+  const undoBtn = c.can_rollback && j.undo
+    ? `<button type="button" class="pill-btn sm" data-open-detail="${esc(c.name)}">${icon("undo")}<span>${esc(T.b_undo)}</span></button>` : "";
   if (j.state === "queued" || j.state === "running") {
     return `<div class="job-box">
       <div class="job-line"><span style="display:inline-flex;align-items:center;gap:7px"><span class="spin"></span>${esc(j.msg || T.queued)}</span></div>
@@ -857,12 +890,12 @@ function cardJobHtml(c) {
   if (j.state === "done") {
     return `<div class="rc-foot">
       <span class="job-line done">${icon("check")}<span>${esc(j.msg)}</span></span>
-      ${c.can_rollback ? `<div class="rc-actions"><button type="button" class="pill-btn sm" data-open-detail="${esc(c.name)}">${icon("undo")}<span>${esc(T.b_undo)}</span></button></div>` : ""}
+      ${undoBtn ? `<div class="rc-actions">${undoBtn}</div>` : ""}
     </div>`;
   }
   return `<div class="rc-foot">
     <span class="job-line failed" data-msg="${esc(j.msg)}" title="${esc(j.msg)}">${icon("x")}<span>${esc(T.failed + j.msg)}</span></span>
-    ${c.can_rollback ? `<div class="rc-actions"><button type="button" class="pill-btn sm" data-open-detail="${esc(c.name)}">${icon("undo")}<span>${esc(T.b_undo)}</span></button></div>` : ""}
+    <div class="rc-actions">${undoBtn}${c.can_update ? updateBtn(c, T.b_retry) : ""}</div>
   </div>`;
 }
 
@@ -880,11 +913,7 @@ function releaseCard(c, total) {
     const btns = [];
     if (isUpdate(c)) btns.push(`<button class="circle-btn plain" type="button" title="${esc(T.b_ignore)}" data-act="ignore" data-name="${esc(c.name)}">${icon("mute")}</button>`);
     if (c.url) btns.push(`<a class="circle-btn plain" title="${esc(T.b_notes_link)}" href="${esc(c.url)}" target="_blank" rel="noopener">${icon("ext")}</a>`);
-    if (c.can_update) {
-      btns.push(isCaution
-        ? `<button class="pill-btn sm caution" type="button" data-open-detail="${esc(c.name)}">${esc(T.b_review)}</button>`
-        : `<button class="pill-btn sm cta" type="button" data-act="update" data-name="${esc(c.name)}">${icon("up")}<span>${esc(T.b_update)}</span></button>`);
-    }
+    if (c.can_update) btns.push(updateBtn(c));
     footHtml = `<div class="rc-foot">
       <button class="pill-btn sm ghost" type="button" data-open-detail="${esc(c.name)}">${esc(T.b_details)}</button>
       <div class="rc-actions">${btns.join("")}</div>
@@ -940,7 +969,7 @@ function stackRowHtml(c) {
     rightEl = `<span style="font-family:var(--mono);font-size:12px;color:var(--muted)">${esc(c.current || "—")}</span>`;
   }
 
-  return `<div class="stack-row" data-open-detail="${esc(c.name)}">
+  return `<div class="stack-row" role="button" tabindex="0" data-open-detail="${esc(c.name)}">
     <div class="sr-left">
       ${tileHtml(c.name, true)}
       <div class="sr-info">
@@ -1004,13 +1033,12 @@ function renderTimelineHtml(spec) {
   </div>`;
 }
 
-function renderSheets() {
-  const host = $("#sheetHost");
-  if (!data) { host.innerHTML = ""; return; }
+function sheetHtml() {
+  if (!data) return "";
 
   if (detailName) {
     const c = data.containers.find((x) => x.name === detailName);
-    if (!c) { detailName = null; host.innerHTML = ""; return; }
+    if (!c) { detailName = null; return ""; }
     const needsGuard = c.can_update && (c.kind === "major" || c.breaking);
     const busyJob = c.job && ["queued", "running"].includes(c.job.state);
     const srcText = c.source && SOURCE_MAP[c.source] ? SOURCE_MAP[c.source] : "";
@@ -1039,8 +1067,8 @@ function renderSheets() {
       }
     }
 
-    host.innerHTML = `<div class="overlay" data-close-sheet="1">
-      <div class="sheet" role="dialog" aria-modal="true">
+    return `<div class="overlay" data-close-sheet="1">
+      <div class="sheet" role="dialog" aria-modal="true" tabindex="-1">
         <div class="sheet-handle"><span></span></div>
         <div class="sheet-head">
           <div class="rc-who">
@@ -1076,14 +1104,13 @@ function renderSheets() {
         </div>
       </div>
     </div>`;
-    return;
   }
 
   if (batchOpen) {
     const safe = data.containers.filter((c) => isUpdate(c) && c.can_update && c.kind !== "major" && !c.breaking && !c.job && !c.self);
     const skipped = data.containers.filter((c) => isUpdate(c) && (c.kind === "major" || c.breaking || c.self));
-    host.innerHTML = `<div class="overlay" data-close-sheet="1">
-      <div class="sheet" role="dialog" aria-modal="true">
+    return `<div class="overlay" data-close-sheet="1">
+      <div class="sheet" role="dialog" aria-modal="true" tabindex="-1">
         <div class="sheet-handle"><span></span></div>
         <div class="sheet-head">
           <b style="font-size:16px">${esc(T.batch_title(safe.length))}</b>
@@ -1102,7 +1129,6 @@ function renderSheets() {
         </div>
       </div>
     </div>`;
-    return;
   }
 
   if (schedOpen) {
@@ -1116,8 +1142,8 @@ function renderSheets() {
       <input type="radio" name="sched" value="${esc(value)}"${schedChoice === value ? " checked" : ""}>
       <b>${esc(title)}${rec ? `<em>${esc(T.recommended)}</em>` : ""}</b><span>${esc(help)}</span></label>`;
 
-    host.innerHTML = `<div class="overlay" data-close-sheet="1">
-      <div class="sheet" role="dialog" aria-modal="true">
+    return `<div class="overlay" data-close-sheet="1">
+      <div class="sheet" role="dialog" aria-modal="true" tabindex="-1">
         <div class="sheet-handle"><span></span></div>
         <div class="sheet-head">
           <b style="font-size:16px">${esc(T.sched_title)}</b>
@@ -1141,10 +1167,38 @@ function renderSheets() {
         </div>
       </div>
     </div>`;
-    return;
   }
 
-  host.innerHTML = "";
+  return "";
+}
+
+let sheetKey = "";
+let sheetOpener = null;
+const FOCUSABLE = "button:not([disabled]), a[href], input";
+
+/* Redraw the open sheet in place: same scroll position, same focus, and the
+   opening animation only when it opens. */
+function renderSheets() {
+  const host = $("#sheetHost");
+  const html = sheetHtml();
+  const key = !html ? "" : detailName ? "d:" + detailName : batchOpen ? "batch" : "sched";
+  const same = key && key === sheetKey;
+  if (key && !sheetKey) sheetOpener = document.activeElement;
+  const scroll = same ? host.querySelector(".sheet-body")?.scrollTop : 0;
+  const focused = same && host.contains(document.activeElement)
+    ? [...host.querySelectorAll(FOCUSABLE)].indexOf(document.activeElement) : -1;
+  sheetKey = key;
+  document.body.style.overflow = key ? "hidden" : "";
+  if (!setHtml(host, html)) return;
+  if (!key) {
+    if (sheetOpener?.isConnected) sheetOpener.focus({ preventScroll: true });
+    return;
+  }
+  if (same) {
+    host.querySelector(".overlay").classList.add("still");
+    host.querySelector(".sheet-body").scrollTop = scroll;
+  }
+  (focused >= 0 && host.querySelectorAll(FOCUSABLE)[focused] || host.querySelector(".sheet")).focus({ preventScroll: true });
 }
 
 function render() {
@@ -1171,22 +1225,22 @@ function render() {
   cb.querySelector("svg").style.animation = data.checking ? "spin 1s linear infinite" : "";
 
   const subLine = `<p class="hero-sub">${esc(T.watched(watched))}${attention.length ? esc(T.attention(attention.length)) : ""}</p>`;
-  $("#hero").innerHTML = `<div>${updates.length
+  setHtml($("#hero"), `<div>${updates.length
     ? `<h1 class="hero-title">${esc(T.n_updates(updates.length))}</h1>${subLine}`
     : `<div class="hero-ok"><span class="hero-check">${icon("check")}</span><div><h1 class="hero-title">${esc(T.all_good)}</h1>${subLine}</div></div>`}</div>
-    ${safe.length > 1 ? `<button class="pill-btn cta" id="allBtn" type="button">${icon("up")}<span>${esc(T.update_safe(safe.length))}</span></button>` : ""}`;
+    ${safe.length > 1 ? `<button class="pill-btn cta" id="allBtn" type="button">${icon("up")}<span>${esc(T.update_safe(safe.length))}</span></button>` : ""}`);
 
   const sortedDeck = deckItems.slice().sort((a, b) =>
     ((a.kind === "major" || a.breaking) - (b.kind === "major" || b.breaking)) || a.name.localeCompare(b.name));
-  $("#deck").innerHTML = sortedDeck.length
+  setHtml($("#deck"), sortedDeck.length
     ? `<div class="deck">${sortedDeck.map((c) => releaseCard(c, sortedDeck.length)).join("")}</div>`
-    : "";
+    : "");
 
   $("#stacksTitle").textContent = T.stacks_title;
-  $("#seg").innerHTML = FILTERS.map(([id, label, fn]) => {
+  setHtml($("#seg"), FILTERS.map(([id, label, fn]) => {
     const n = cs.filter(fn).length;
     return `<button type="button" class="${filter === id ? "on" : ""}" data-filter="${id}"><span>${esc(label)}</span><span class="n">${n}</span></button>`;
-  }).join("");
+  }).join(""));
 
   const fn = (FILTERS.find((f) => f[0] === filter) || FILTERS[0])[2];
   const q = query.trim().toLowerCase();
@@ -1198,7 +1252,7 @@ function render() {
     return score(a) - score(b) || a.localeCompare(b);
   });
 
-  $("#list").innerHTML = names.length ? `<div class="stacks-grid">${names.map((g) => {
+  setHtml($("#list"), names.length ? `<div class="stacks-grid">${names.map((g) => {
     const rows = groups[g].slice().sort((a, b) => (STATUS_ORDER[a.status] ?? 9) - (STATUS_ORDER[b.status] ?? 9) || a.name.localeCompare(b.name));
     const readyN = rows.filter(isUpdate).length;
     const recN = rows.filter((r) => r.status === "recreate").length;
@@ -1206,9 +1260,9 @@ function render() {
     const sumTxt = recN ? T.stack_recreate(recN) : errN ? T.stack_error(errN) : readyN ? T.stack_ready(readyN) : T.stack_current;
     const sumCol = recN || errN ? "var(--warn)" : readyN ? "var(--brand)" : "var(--muted)";
     return `<div class="stack-card"><div class="stack-h"><b>${esc(g)}</b><span style="color:${sumCol}">${esc(sumTxt)}</span></div>${rows.map(stackRowHtml).join("")}</div>`;
-  }).join("")}</div>` : `<div class="empty">${esc(T.empty)}</div>`;
+  }).join("")}</div>` : `<div class="empty">${esc(T.empty)}</div>`);
 
-  $("#foot").innerHTML = `${esc(T.foot(scheduleLabel(data.schedule)))}<button type="button" id="schedBtn">${esc(T.change)}</button>`;
+  setHtml($("#foot"), `${esc(T.foot(scheduleLabel(data.schedule)))}<button type="button" id="schedBtn">${esc(T.change)}</button>`);
   if (!schedOpen) renderSheets();
 }
 
@@ -1309,6 +1363,18 @@ document.addEventListener("click", (e) => {
 });
 
 document.addEventListener("keydown", (e) => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches?.(".stack-row")) {
+    e.preventDefault();
+    return e.target.click();
+  }
+  if (e.key === "Tab" && sheetKey) {  // keep the keyboard inside the sheet
+    const els = [...$("#sheetHost").querySelectorAll(FOCUSABLE)];
+    const at = els.indexOf(document.activeElement);
+    if (els.length && (e.shiftKey ? at <= 0 : at === els.length - 1)) {
+      e.preventDefault();
+      els[e.shiftKey ? els.length - 1 : 0].focus();
+    }
+  }
   if (e.key === "Escape" && (detailName || batchOpen || schedOpen)) {
     detailName = null;
     batchOpen = false;
