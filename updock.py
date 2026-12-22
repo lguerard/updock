@@ -60,6 +60,7 @@ import shlex
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -84,6 +85,7 @@ TOKEN_TTL_DAYS = 7
 HEALTH_TIMEOUT = 180  # seconds to wait for an updated container
 STATE_FILE = os.environ.get("UPDOCK_STATE_FILE", "/data/state.json")
 DOCKER_SOCK = "/var/run/docker.sock"
+DOCKER_LOGIN = "/docker-login/config.json"  # the host's ~/.docker, mounted read-only
 
 # The OCI "source" label often points to a packaging repo rather than the
 # project itself; these images get their release notes from upstream.
@@ -206,8 +208,8 @@ MESSAGES = {
                         "Image précédente restaurée ({version}). La release reste ignorée jusqu'à la suivante."),
     "rollback_failed.title": ("{name}: rollback failed ❌", "{name} : retour arrière en échec ❌"),
     "reason.pending": ("not checked yet", "pas encore vérifié"),
-    "reason.not_in_registry": ("not found on the registry (local image?)",
-                               "introuvable sur le registre (image locale ?)"),
+    "reason.not_in_registry": ("not found on the registry (local or private image?)",
+                               "introuvable sur le registre (image locale ou privée ?)"),
     "http.password": ("password required", "mot de passe requis"),
     "api.header": ("missing X-Updock header", "en-tête X-Updock manquant"),
     "api.checking": ("a check is already running", "vérification déjà en cours"),
@@ -282,12 +284,12 @@ def docker_get(path):
         conn.close()
 
 
-def docker_cli(*args, cwd=None, timeout=900):
+def docker_cli(*args, cwd=None, timeout=900, **extra_env):
     """Run the docker CLI; return (ok, combined output tail).
 
     ``cwd`` is also exported as PWD: the root compose file mounts ``${PWD}``,
     which must resolve to the stack directory as it does on the host."""
-    env = dict(os.environ, PWD=cwd) if cwd else None
+    env = dict(os.environ, **extra_env, **({"PWD": cwd} if cwd else {}))
     try:
         proc = subprocess.run(["docker", *args], capture_output=True, text=True,
                               timeout=timeout, cwd=cwd, env=env)
@@ -297,6 +299,43 @@ def docker_cli(*args, cwd=None, timeout=900):
         return False, str(exc)
     out = (proc.stdout + proc.stderr).strip()
     return proc.returncode == 0, out[-1500:]
+
+
+# --- private registries --------------------------------------------------------
+
+def saved_logins():
+    """{registry: login} saved on the host by ``docker login``, if its
+    ``~/.docker`` folder is mounted. Read again every time: a login renewed on
+    the host needs no restart. Logins kept in a credential helper are out of
+    reach, and left out."""
+    try:
+        with open(DOCKER_LOGIN, encoding="utf-8") as f:
+            auths = json.load(f).get("auths") or {}
+        return {host: login for host, login in auths.items() if login.get("auth")}
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError, AttributeError) as exc:
+        log(f"{DOCKER_LOGIN}: unreadable ({exc})")
+        return {}
+
+
+def compose_pull(c):
+    """``docker compose pull`` of one service, with the saved logins.
+
+    Only the logins are handed to docker, not the host's whole configuration:
+    its credential helpers and contexts do not exist in this container. A
+    registry refuses even its public images to an expired login, so a refusal
+    is tried again without."""
+    pull = (*c["args"], "pull", c["service"])
+    logins = saved_logins()
+    if logins:
+        with tempfile.TemporaryDirectory() as folder:
+            with open(os.path.join(folder, "config.json"), "w", encoding="utf-8") as f:
+                json.dump({"auths": logins}, f)
+            ok, out = docker_cli(*pull, cwd=c["workdir"], DOCKER_CONFIG=folder)
+        if ok or not re.search(r"denied|unauthorized|forbidden|\b40[13]\b", out, re.I):
+            return ok, out
+    return docker_cli(*pull, cwd=c["workdir"])
 
 
 # --- image references and registries -------------------------------------------
@@ -359,16 +398,16 @@ class Registry:
     def __init__(self, registry, repo):
         self.host = "registry-1.docker.io" if registry == "docker.io" else registry
         self.repo = repo
-        self.token = None
+        self.auth = None  # Authorization header, once the registry asked for one
 
     def _get(self, path, accept=None):
         headers = {"Accept": accept} if accept else {}
         url = f"https://{self.host}/v2/{self.repo}/{path}"
         for _ in range(2):
-            if self.token:
-                headers["Authorization"] = f"Bearer {self.token}"
+            if self.auth:
+                headers["Authorization"] = self.auth
             status, hdrs, body = http_req(url, headers)
-            if status == 401 and not self.token:
+            if status == 401 and not self.auth:
                 self._authenticate(hdrs.get("WWW-Authenticate", ""))
                 continue
             if status in (301, 302, 307, 308):
@@ -379,18 +418,32 @@ class Registry:
         raise RuntimeError(f"{self.host}/{self.repo}: authentication failed")
 
     def _authenticate(self, challenge):
+        key = "https://index.docker.io/v1/" if self.host == "registry-1.docker.io" else self.host
+        login = saved_logins().get(key)
+        basic = f"Basic {login['auth']}" if login else None
+        if challenge.lower().startswith("basic"):
+            if not basic:
+                raise RuntimeError(f"{self.host}: login required, HTTP 401")
+            self.auth = basic
+            return
         params = dict(re.findall(r'(\w+)="([^"]*)"', challenge))
         if "realm" not in params:
             raise RuntimeError(f"{self.host}: unsupported auth challenge")
         query = {"scope": f"repository:{self.repo}:pull"}
         if "service" in params:
             query["service"] = params["service"]
-        status, _, body = http_req(
-            params["realm"] + "?" + urllib.parse.urlencode(query))
+        url = params["realm"] + "?" + urllib.parse.urlencode(query)
+        status = None
+        if basic and url.startswith("https://"):
+            status, _, body = http_req(url, {"Authorization": basic})
+            if status != 200:  # expired? Public images are still readable without
+                log(f"{self.host}: saved login refused (HTTP {status}), going on without")
+        if status != 200:
+            status, _, body = http_req(url)
         if status != 200:
             raise RuntimeError(f"{self.host}: token HTTP {status}")
         data = json.loads(body)
-        self.token = data.get("token") or data.get("access_token")
+        self.auth = f"Bearer {data.get('token') or data.get('access_token')}"
 
     def head_digest(self, tag):
         """Digest the tag points to. A HEAD request does not count against
@@ -398,10 +451,10 @@ class Registry:
         url = f"https://{self.host}/v2/{self.repo}/manifests/{tag}"
         for _ in range(2):
             headers = {"Accept": self.MANIFEST_TYPES}
-            if self.token:
-                headers["Authorization"] = f"Bearer {self.token}"
+            if self.auth:
+                headers["Authorization"] = self.auth
             status, hdrs, _ = http_req(url, headers, method="HEAD")
-            if status == 401 and not self.token:
+            if status == 401 and not self.auth:
                 self._authenticate(hdrs.get("WWW-Authenticate", ""))
                 continue
             return hdrs.get("Docker-Content-Digest") if status == 200 else None
@@ -1137,7 +1190,7 @@ def run_update(name, from_ntfy=False):
             return
         old_version, old_image = entry["version"], entry["image_id"]
         log(f"{name}: updating ({entry['ref']})")
-        ok, out = docker_cli(*c["args"], "pull", c["service"], cwd=c["workdir"])
+        ok, out = compose_pull(c)
         if ok and entry["self"]:
             return hand_over("update", entry, c, from_ntfy)
         if ok:
@@ -1771,6 +1824,45 @@ def selftest():
     assert norm_tag("version-2.0") == "2.0" and norm_tag("vision") == "vision"
     assert BREAKING.search("## Breaking Changes\n- foo")
     assert "link" in notes_excerpt("## Title\nsee [link](http://x)")
+    # Private registries: the saved login is used, a refused one is dropped.
+    global DOCKER_LOGIN
+    real_cli, login_file = docker_cli, DOCKER_LOGIN
+    asked = []
+    def registry(url, headers=None, *a, **k):
+        auth = (headers or {}).get("Authorization")
+        asked.append(auth)
+        if "/token" in url:
+            return (403, {}, b"{}") if auth == "Basic old" else \
+                (200, {}, json.dumps({"token": "in" if auth else "anon"}).encode())
+        if not auth:
+            return 401, {"WWW-Authenticate": 'Bearer realm="https://r.io/token",service="r.io"'}, b""
+        return 200, {"Docker-Content-Digest": auth}, b""
+    def cli(*args, **k):
+        folder = k.get("DOCKER_CONFIG")
+        used = open(os.path.join(folder, "config.json")).read() if folder else ""
+        asked.append(used)
+        return ("old" not in used, "denied: denied")
+    with tempfile.TemporaryDirectory() as folder:
+        globals().update(http_req=registry, docker_cli=cli)
+        DOCKER_LOGIN = os.path.join(folder, "config.json")
+        service = {"args": ["compose"], "service": "x", "workdir": "/"}
+        try:
+            assert saved_logins() == {} and Registry("r.io", "a/b").head_digest("1") == "Bearer anon"
+            assert compose_pull(service)[0] and asked[-1] == ""
+            for auth, token, pulls in (("good", "in", 1), ("old", "anon", 2)):
+                with open(DOCKER_LOGIN, "w") as f:
+                    json.dump({"auths": {"r.io": {"auth": auth}, "helper.io": {}}, "credsStore": "pass"}, f)
+                assert Registry("r.io", "a/b").head_digest("1") == "Bearer " + token
+                assert Registry("other.io", "a/b").head_digest("1") == "Bearer anon"
+                asked.clear()
+                assert compose_pull(service)[0] and len(asked) == pulls
+                assert json.loads(asked[0]) == {"auths": {"r.io": {"auth": auth}}}
+            reg = Registry("r.io", "a/b")
+            reg._authenticate('Basic realm="x"')
+            assert reg.auth == "Basic old"
+        finally:
+            DOCKER_LOGIN = login_file
+            globals().update(http_req=_saved, docker_cli=real_cli)
     # GitHub: a renamed repository is followed, a failure keeps the known list.
     def fake(url, *a, **k):
         if "/old/" in url:

@@ -23,6 +23,8 @@ services:
       # Mount the folder(s) holding your compose files AT THE SAME PATH,
       # read-only: updock re-reads them to update a service.
       - /opt/stacks:/opt/stacks:ro
+      # Optional, for private images (README, Private images).
+      # - /home/you/.docker:/docker-login:ro
     ports:
       - "8099:8099"
     restart: unless-stopped

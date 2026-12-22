@@ -148,6 +148,28 @@ Custom schedules combine comma-separated items: `03:30` (every day),
 with `HEAD` requests, which Docker Hub does not count, and GitHub answers are
 cached for 6 hours.
 
+## Private images
+
+updock reads registries without an account by default, so a private image shows
+up as *not found on the registry*. To follow private images:
+
+1. On the host, log in once: `docker login ghcr.io -u <you>`. For GitHub, the
+   password is a [classic token](https://github.com/settings/tokens) with the
+   single scope `read:packages`.
+2. Mount the folder where Docker saved the login, then recreate updock:
+
+   ```yaml
+       volumes:
+         - /home/you/.docker:/docker-login:ro
+   ```
+
+- Mount the folder, not the file, so that a login renewed later is seen at once.
+- An expired login does not get in the way of public images: updock goes on
+  without it.
+- Logins that Docker keeps in a credential helper (`credsStore`, as Docker
+  Desktop does) cannot be read from the container.
+- Release notes of a private GitHub repository are not shown.
+
 ## Updating updock itself
 
 updock watches its own container like any other and offers its new releases
