@@ -19,9 +19,9 @@ project's **GitHub releases**, and only bothers you when there is a real new
 release. Then you update (or roll back) from your phone.
 
 <p align="center">
-  <img src="docs/updock-desktop-light.png" alt="updock web interface" width="640">
+  <img src="docs/updock-desktop.jpg" alt="updock web interface" width="640">
   &nbsp;
-  <img src="docs/updock-mobile-dark.png" alt="updock on a phone, dark mode" width="220">
+  <img src="docs/updock-mobile.jpg" alt="updock on a phone" width="220">
 </p>
 
 ## Features
@@ -39,10 +39,12 @@ release. Then you update (or roll back) from your phone.
 - **Safe updates.** Only the one service is pulled and recreated, with the compose
   files it was started with. updock waits until it is running and healthy, and
   offers a **Roll back** to the previous image.
-- **A web interface** (phone first, light and dark): updates on top, every
-  container grouped by compose project, filters, search, live progress,
-  *update all* (majors excluded), *recreate* for containers left on a deleted
-  image, *check now*.
+- **A web interface**, phone first: a harbour where each container on the quay
+  is an update waiting, lifted away once it is done. Safe updates and those to
+  read first are apart; every container is grouped by compose project, with
+  filters, search, live progress, *update all* (majors excluded), *recreate* for
+  containers left on a deleted image, *check now*. Nothing is loaded from the
+  Internet, fonts included ([Barlow](fonts/OFL.txt), OFL).
 - **No surprise majors.** A tag like `postgres:16-alpine` stays on 16.x;
   changing major is your call, in your compose file.
 - **Small.** One Python file with no dependencies, one HTML page. English and French.

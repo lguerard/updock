@@ -1521,6 +1521,8 @@ def finish_self_job():
 # --- web interface + API -----------------------------------------------------------------
 
 UI_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui.html")
+FONTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")
+FONTS = ("barlow-400", "barlow-600", "barlow-700", "barlow-condensed-700")
 
 
 def pretty(version):
@@ -1602,13 +1604,14 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
-    def _reply(self, code, body, ctype="text/plain; charset=utf-8", headers=()):
+    def _reply(self, code, body, ctype="text/plain; charset=utf-8", headers=(),
+               cache="no-store"):
         if not isinstance(body, bytes):
             body = body.encode()
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache)
         for k, v in headers:
             self.send_header(k, v)
         self.end_headers()
@@ -1637,6 +1640,9 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         if path == "/health":
             return self._reply(200, "ok")
+        if path in [f"/fonts/{name}.woff2" for name in FONTS]:
+            with open(os.path.join(FONTS_DIR, path.rsplit("/", 1)[1]), "rb") as f:
+                return self._reply(200, f.read(), "font/woff2", cache="max-age=604800")
         if path not in ("/", "/api/state"):
             return self._reply(404, "not found")
         if not self._authorized():

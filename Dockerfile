@@ -14,6 +14,7 @@ LABEL org.opencontainers.image.title="updock" \
 
 WORKDIR /app
 COPY updock.py ui.html ./
+COPY fonts ./fonts
 ENV UPDOCK_STATE_FILE=/data/state.json PYTHONUNBUFFERED=1
 VOLUME /data
 EXPOSE 8099
