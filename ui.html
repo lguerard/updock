@@ -3,558 +3,271 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#F4F2ED" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#2c1030">
 <title>updock</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%23D4522A'/%3E%3Cpath d='M9.5 19.5a6.5 6.5 0 0 0 13 0' stroke='%23FFFDF9' stroke-width='2.3' stroke-linecap='round' fill='none' opacity='.75'/%3E%3Cpath d='M16 7.5v11.5m0-11.5-4.5 4.5m4.5-4.5 4.5 4.5' stroke='%23FFFDF9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
 <style>
-:root {
-  --bg: #F4F2ED;
-  --bg-glow: radial-gradient(ellipse 90% 42% at 50% 0%, rgba(255, 255, 255, 0.88), transparent 70%);
-  --card: #FFFFFF;
-  --card-border: rgba(20, 18, 14, 0.08);
-  --card-shadow: 0 1px 2px rgba(20, 18, 14, 0.04), 0 10px 28px -6px rgba(20, 18, 14, 0.06);
-  --card-shadow-hover: 0 2px 4px rgba(20, 18, 14, 0.05), 0 14px 32px -6px rgba(20, 18, 14, 0.1);
-  --recessed: #F7F5F0;
-  --pill-bg: #ECE9E2;
-  --ink: #171614;
-  --muted: #635F58;
-  --faint: #7E7970;
-  --cta-bg: #171614;
-  --cta-hover: #2C2A26;
-  --cta-ink: #FFFFFF;
-  --brand: #D4522A;
-  --brand-soft: #FCECE7;
-  --ok: #15805A;
-  --ok-soft: #E6F5EE;
-  --minor: #0F6E8C;
-  --minor-soft: #E5F3F8;
-  --warn: #B8690B;
-  --warn-soft: #FDF2DF;
-  --bad: #C9332B;
-  --bad-soft: #FCECEB;
-  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #111110;
-    --bg-glow: radial-gradient(ellipse 90% 38% at 50% 0%, rgba(255, 248, 236, 0.03), transparent 70%);
-    --card: #1A1A18;
-    --card-border: rgba(255, 255, 255, 0.08);
-    --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 26px -6px rgba(0, 0, 0, 0.45);
-    --card-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 14px 32px -6px rgba(0, 0, 0, 0.58);
-    --recessed: #141412;
-    --pill-bg: #242320;
-    --ink: #F3F1EC;
-    --muted: #9E9A92;
-    --faint: #757168;
-    --cta-bg: #F3F1EC;
-    --cta-hover: #FFFFFF;
-    --cta-ink: #141412;
-    --brand: #F06E45;
-    --brand-soft: #2D1A13;
-    --ok: #3DD69C;
-    --ok-soft: #11271F;
-    --minor: #4CC3E8;
-    --minor-soft: #10252E;
-    --warn: #F5A623;
-    --warn-soft: #2B2110;
-    --bad: #F26D64;
-    --bad-soft: #2E1615;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #111110;
-  --bg-glow: radial-gradient(ellipse 90% 38% at 50% 0%, rgba(255, 248, 236, 0.03), transparent 70%);
-  --card: #1A1A18;
-  --card-border: rgba(255, 255, 255, 0.08);
-  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 26px -6px rgba(0, 0, 0, 0.45);
-  --card-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 14px 32px -6px rgba(0, 0, 0, 0.58);
-  --recessed: #141412;
-  --pill-bg: #242320;
-  --ink: #F3F1EC;
-  --muted: #9E9A92;
-  --faint: #757168;
-  --cta-bg: #F3F1EC;
-  --cta-hover: #FFFFFF;
-  --cta-ink: #141412;
-  --brand: #F06E45;
-  --brand-soft: #2D1A13;
-  --ok: #3DD69C;
-  --ok-soft: #11271F;
-  --minor: #4CC3E8;
-  --minor-soft: #10252E;
-  --warn: #F5A623;
-  --warn-soft: #2B2110;
-  --bad: #F26D64;
-  --bad-soft: #2E1615;
-}
+@font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url(/fonts/barlow-400.woff2) format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url(/fonts/barlow-600.woff2) format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 700; font-display: swap; src: url(/fonts/barlow-700.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url(/fonts/barlow-condensed-700.woff2) format("woff2"); }
 
-*, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+/* Ambient light: these four colours paint the sky, the water and the glass.
+   Dusk while updates wait, calm once everything is current. */
+@property --s1 { syntax: "<color>"; inherits: true; initial-value: #2c1030; }
+@property --s2 { syntax: "<color>"; inherits: true; initial-value: #a83a45; }
+@property --s3 { syntax: "<color>"; inherits: true; initial-value: #ffb27a; }
+@property --w { syntax: "<color>"; inherits: true; initial-value: #2a0f22; }
+:root {
+  color-scheme: dark;
+  --s1: #2c1030; --s2: #a83a45; --s3: #ffb27a; --w: #2a0f22;
+  transition: --s1 1.6s, --s2 1.6s, --s3 1.6s, --w 1.6s;
+  --ink: #fff6ef; --muted: #e9cfc6; --hair: rgba(255, 240, 228, 0.13);
+  --cta: #fff0e2; --cta-ink: #33101c;
+  /* one colour per kind: container, then its text on glass */
+  --patch: #2f9d8c; --minor: #e9a94f; --build: #8d7394; --major: #dc4433;
+  --patch-t: #8fe3cd; --minor-t: #ffd08a; --major-t: #ffb0a2; --ok: #a8ecd2;
+  /* type scale, ratio 1.25 */
+  --t0: 13px; --t1: 16px; --t2: 20px; --t3: 25px; --t4: 39px; --t5: 95px;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+:root[data-mood="calm"] { --s1: #0b2b3a; --s2: #2f8580; --s3: #f6dca4; --w: #0b2731; }
+
+/* Spacing follows an 8 px grid (4 for the smallest gaps). */
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; background: var(--w); }
 body {
-  margin: 0;
-  min-height: 100vh;
-  background-color: var(--bg);
-  background-image: var(--bg-glow);
-  background-repeat: no-repeat;
-  color: var(--ink);
-  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  padding-bottom: env(safe-area-inset-bottom);
-  overflow-x: hidden;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  margin: 0; position: relative; min-height: 100vh; overflow-x: clip;
+  background: var(--w); color: var(--ink);
+  font: 400 var(--t1)/24px Barlow, system-ui, sans-serif; font-variant-numeric: tabular-nums;
 }
 button, input { font: inherit; color: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
 a { color: inherit; text-decoration: none; }
+h1, h2, p { margin: 0; }
+[hidden] { display: none !important; }
+:is(button, a, input, .up-row, .stack-row):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
-.wrap { max-width: 900px; margin: 0 auto; padding: 20px 20px 36px; }
+/* Full-bleed hero */
+.hero { position: relative; height: 528px; overflow: hidden; }
+.hero > svg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  -webkit-mask-image: linear-gradient(#000 88%, transparent); mask-image: linear-gradient(#000 88%, transparent);
+}
+.top, .count { position: relative; display: flex; align-items: center; gap: 16px; max-width: 1120px; margin: auto; padding: 16px; }
+.top b { flex: 1; font: 700 var(--t3)/32px var(--cond); }
+.count { align-items: flex-start; padding-block: 0; }
+.count strong { flex: none; font: 700 var(--t5)/88px var(--cond); letter-spacing: -0.02em; }
+.count h1 { font: 600 var(--t3)/32px Barlow, sans-serif; padding-top: 16px; }
+.count p { max-width: 48ch; }
+:root[data-mood="calm"] .count h1 { font: 700 var(--t4)/40px var(--cond); }
+.box { cursor: pointer; transition: transform 0.8s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.4s; }
+.box.gone { opacity: 0; transition: transform 0.8s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.3s 0.5s; pointer-events: none; }
+.still .box { transition: none; }
+.box text { font: 700 17px var(--cond); fill: #fff; }
 
-/* Header */
-.topbar {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  margin-bottom: 26px;
+/* Glass. Panels sit on a smooth gradient, where a blur cannot be seen: only
+   what floats above content pays for one. */
+.glass {
+  background: linear-gradient(180deg, rgba(255, 236, 224, 0.16), rgba(255, 236, 224, 0.07)), color-mix(in srgb, var(--w) 62%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 228, 0.34), inset 0 0 0 1px rgba(255, 240, 228, 0.1), 0 24px 48px -16px rgba(0, 0, 0, 0.5);
 }
-.brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
-.brand-logo { width: 34px; height: 34px; border-radius: 10px; background: var(--brand); display: grid; place-items: center; flex: none; }
-.brand-logo svg { width: 22px; height: 22px; display: block; }
-.brand-text { min-width: 0; }
-.brand-text b { display: block; font-size: 16px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; }
-.brand-text span { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.topbar-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+/* Nearly solid: readable even where the blur is missing. */
+.bar.glass, .sheet.glass { background: linear-gradient(180deg, rgba(255, 236, 224, 0.16), rgba(255, 236, 224, 0.07)), color-mix(in srgb, var(--w) 93%, transparent); }
+.blur { -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); }
+.lamps { position: absolute; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; }
+.lamps i { position: absolute; border-radius: 50%; }
+.lamps i:nth-child(1) { width: 640px; height: 640px; left: -240px; top: 80px; background: radial-gradient(closest-side, color-mix(in srgb, var(--s2) 85%, transparent), transparent); }
+.lamps i:nth-child(2) { width: 560px; height: 560px; right: -200px; top: 520px; background: radial-gradient(closest-side, color-mix(in srgb, var(--s3) 38%, transparent), transparent); }
+.lamps i:nth-child(3) { width: 720px; height: 720px; left: -160px; top: 1080px; background: radial-gradient(closest-side, color-mix(in srgb, var(--s2) 70%, transparent), transparent); }
+body { isolation: isolate; }
 
-/* Pill buttons & controls */
-.pill-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  height: 36px; padding: 0 15px; border-radius: 999px;
-  border: 1px solid var(--card-border); background: var(--card); color: var(--ink);
-  font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
-  box-shadow: 0 1px 2px rgba(20, 18, 14, 0.04);
-  transition: transform 0.12s ease, background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
-}
-.pill-btn:active:not(:disabled) { transform: scale(0.985); }
-.pill-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.pill-btn svg { width: 14px; height: 14px; flex: none; }
-.pill-btn.sm { height: 32px; padding: 0 13px; font-size: 12.5px; }
-.pill-btn.cta { background: var(--cta-bg); border-color: var(--cta-bg); color: var(--cta-ink); box-shadow: 0 2px 6px rgba(20, 18, 14, 0.12); }
-.pill-btn.caution { background: var(--bad-soft); border-color: transparent; color: var(--bad); }
-.pill-btn.warn-soft { background: var(--warn-soft); border-color: transparent; color: var(--warn); }
-.pill-btn.ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--muted); }
+main { position: relative; max-width: 1120px; margin: -40px auto 0; padding: 0 8px; display: grid; gap: 24px; }
+.side { display: contents; }
+.panel { border-radius: 24px; padding: 24px 16px 8px; }
+.panel h2 { font: 600 var(--t2)/24px Barlow, sans-serif; }
+.panel > p { color: var(--muted); margin-bottom: 8px; }
 
-.circle-btn {
-  width: 34px; height: 34px; border-radius: 999px;
-  border: 1px solid var(--card-border); background: var(--card); color: var(--muted);
-  display: inline-grid; place-items: center; cursor: pointer; flex: none;
-  transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+/* Containers in a list */
+.mini, .mini-sm {
+  flex: none; display: block; width: 40px; height: 24px; border-radius: 4px;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.2) 0 1px, transparent 1px 5px), linear-gradient(rgba(255, 255, 255, 0.28), transparent 30%), var(--c);
 }
-.circle-btn.plain { border-color: transparent; background: transparent; }
-.circle-btn svg { width: 15px; height: 15px; }
-
-.sched-cap {
-  display: inline-flex; align-items: center; gap: 6px;
-  height: 34px; padding: 0 12px; border-radius: 999px;
-  background: var(--pill-bg); color: var(--ink); border: 0;
-  font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
-  transition: filter 0.14s ease;
-}
-.sched-cap svg { width: 13px; height: 13px; flex: none; color: var(--muted); }
-
-/* Editorial Hero */
-.hero {
-  display: flex; align-items: flex-end; justify-content: space-between;
-  gap: 16px; flex-wrap: wrap; margin-bottom: 24px;
-}
-.hero-title {
-  margin: 0; font-size: 30px; font-weight: 750;
-  letter-spacing: -0.035em; line-height: 1.12; color: var(--ink);
-}
-.hero-sub { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
-.hero-ok { display: flex; align-items: center; gap: 14px; }
-.hero-check {
-  width: 38px; height: 38px; border-radius: 999px;
-  background: var(--ok-soft); color: var(--ok);
-  display: grid; place-items: center; flex: none;
-}
-.hero-check svg { width: 19px; height: 19px; }
-
-/* Release Deck */
-.deck {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px; margin-bottom: 32px;
-}
-.release-card {
-  background: var(--card); border: 1px solid var(--card-border);
-  border-radius: 18px; padding: 18px; box-shadow: var(--card-shadow);
-  display: flex; flex-direction: column; gap: 13px; cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
-}
-.release-card.span-wide { grid-column: 1 / -1; }
-.rc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.rc-who { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
-.rc-name { font-weight: 700; font-size: 16px; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rc-ref { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
-
-/* Deterministic Monogram Tiles */
-.tile, .tile-sm {
-  display: grid; place-items: center; font-weight: 750; flex: none;
-  background: var(--tlb); color: var(--tlf);
-}
-.tile { width: 36px; height: 36px; border-radius: 10px; font-size: 15px; letter-spacing: -0.02em; }
-.tile-sm { width: 26px; height: 26px; border-radius: 8px; font-size: 12px; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .tile,
-  :root:not([data-theme="light"]) .tile-sm { background: var(--tdb); color: var(--tdf); }
-}
-:root[data-theme="dark"] .tile,
-:root[data-theme="dark"] .tile-sm { background: var(--tdb); color: var(--tdf); }
-
-/* Badges & Version Ticket */
-.badge {
-  display: inline-flex; align-items: center; gap: 4px;
-  font-size: 12px; font-weight: 650; padding: 3px 9px;
-  border-radius: 999px; line-height: 1.2; white-space: nowrap;
-}
-.badge.patch { background: var(--ok-soft); color: var(--ok); }
-.badge.minor { background: var(--minor-soft); color: var(--minor); }
-.badge.major { background: var(--bad-soft); color: var(--bad); }
-.badge.rebuild, .badge.unknown, .badge.neutral, .badge.ignored { background: var(--pill-bg); color: var(--muted); }
-.badge.recreate { background: var(--warn-soft); color: var(--warn); }
-.badge.error { background: var(--bad-soft); color: var(--bad); }
-
-.ticket {
-  background: var(--recessed); border-radius: 11px; padding: 9px 12px;
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; flex-wrap: wrap;
-}
-.ver { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ver-old { color: var(--muted); }
-.ver-arr { color: var(--faint); margin: 0 5px; }
-.ver-new { font-weight: 750; color: var(--ink); }
-.ver-new.patch { color: var(--ok); }
-.ver-new.minor { color: var(--minor); }
-.ver-new.major { color: var(--bad); }
-
-.warn-callout {
-  border-radius: 12px; padding: 9px 12px;
-  background: var(--warn-soft); color: var(--warn);
-  font-size: 12.5px; font-weight: 600;
-  display: flex; align-items: flex-start; gap: 8px;
-}
-.warn-callout svg { width: 15px; height: 15px; flex: none; margin-top: 2px; }
-
-.bullets {
-  margin: 0; padding: 0; list-style: none;
-  display: grid; gap: 6px; font-size: 13px; color: var(--muted); line-height: 1.48;
-}
-.bullets li { display: flex; align-items: flex-start; gap: 8px; }
-.bullets li::before {
-  content: ""; width: 5px; height: 5px; border-radius: 50%;
-  background: var(--faint); margin-top: 7px; flex: none;
-}
-.bullets code, .notes-prose code {
-  font-family: var(--mono); font-size: 12px; background: var(--recessed);
-  padding: 0 5px; border-radius: 5px; color: var(--ink);
-}
-.notes-prose { font-size: 13px; color: var(--muted); line-height: 1.55; white-space: pre-wrap; }
-
-.rc-foot {
-  margin-top: auto; padding-top: 2px;
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-}
-.rc-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
-
-/* Progress & Job State */
-.job-box { width: 100%; display: grid; gap: 8px; }
-.job-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--ink); }
-.job-line.done { color: var(--ok); }
-.job-line.failed { color: var(--bad); cursor: pointer; }
-.job-line svg { width: 15px; height: 15px; flex: none; }
-.progress-track { height: 5px; border-radius: 999px; background: var(--pill-bg); overflow: hidden; position: relative; }
-.progress-fill {
-  position: absolute; top: 0; bottom: 0; left: 0; width: 42%; border-radius: 999px;
-  background: var(--brand); animation: slide-indet 1.4s ease-in-out infinite;
-}
-@keyframes slide-indet {
-  0% { left: -42%; width: 42%; }
-  60% { left: 45%; width: 50%; }
-  100% { left: 100%; width: 35%; }
-}
-.spin {
-  width: 14px; height: 14px; border-radius: 50%;
-  border: 2px solid var(--pill-bg); border-top-color: var(--brand);
-  animation: spin 0.8s linear infinite; flex: none;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* Phone: one line per update, one bar for all of them */
-.up-list {
-  background: var(--card); border: 1px solid var(--card-border); border-radius: 16px;
-  box-shadow: var(--card-shadow); padding: 2px 8px 2px 14px; margin-bottom: 28px;
-}
-.up-row { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 10px 0; cursor: pointer; }
-.up-row + .up-row { border-top: 1px solid var(--card-border); }
-.up-row:active, .stack-row:active { opacity: 0.6; }
-.up-main { min-width: 0; flex: 1; }
-.up-name { font-size: 15px; font-weight: 650; letter-spacing: -0.01em; overflow-wrap: anywhere; line-height: 1.25; }
-.up-row .ver { font-size: 12.5px; white-space: normal; overflow-wrap: break-word; }
-.up-row .ver-arr { display: inline-block; }  /* a long version breaks at the arrow */
-.up-note { font-size: 12.5px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
-.up-note.failed {
-  color: var(--bad); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
-}
+.mini-sm { width: 24px; height: 16px; border-radius: 3px; }
+.up-row { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 8px 0; cursor: pointer; }
+.up-row + .up-row { border-top: 1px solid var(--hair); }
+.up-main { flex: 1; }
+.up-name { font-weight: 600; line-height: 20px; overflow-wrap: anywhere; }
+.up-note { font-size: var(--t0); line-height: 16px; color: var(--muted); margin-top: 4px; }
+.up-note.failed { color: var(--major-t); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .up-note.done { color: var(--ok); }
-.up-side { flex: none; display: grid; place-items: center; min-width: 44px; min-height: 44px; }
-.up-side .ok-ic { color: var(--ok); }
-.up-side .ok-ic svg { width: 20px; height: 20px; display: block; }
-.up-side .circle-btn.cta { background: var(--cta-bg); color: var(--cta-ink); border-color: var(--cta-bg); }
-.up-side .pill-btn { padding: 0 13px; font-size: 13px; }
+.up-row .ver { display: block; margin-top: 4px; white-space: normal; overflow-wrap: break-word; }
+.up-side { flex: none; display: grid; place-items: center; min-width: 48px; min-height: 48px; }
+.ok-ic { color: var(--ok); }
+.ok-ic svg { width: 24px; height: 24px; display: block; }
 
-.bar { display: none; }
-.has-bar .bar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; align-items: center; gap: 12px;
-  min-height: 72px; padding: 11px 16px calc(11px + env(safe-area-inset-bottom));
-  background: var(--card); border-top: 1px solid var(--card-border); box-shadow: 0 -8px 24px -8px rgba(0, 0, 0, 0.18);
-}
-.bar .pill-btn { flex: 1; height: 50px; font-size: 15.5px; }
-.bar .pill-btn svg { width: 17px; height: 17px; }
-.bar-txt { min-width: 0; flex: 1; }
-.bar-txt b, .bar-txt span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bar-txt b { font-size: 14.5px; }
-.bar-txt span { font-size: 12.5px; color: var(--muted); }
+.ver { font-size: var(--t0); line-height: 16px; }
+.ver-old { color: var(--muted); }
+.ver-arr { display: inline-block; margin: 0 4px; color: var(--muted); }  /* a long version breaks at the arrow */
+.ver-new { font-weight: 700; color: var(--ink); }
+.ver-new.patch { color: var(--patch-t); } .ver-new.minor { color: var(--minor-t); } .ver-new.major { color: var(--major-t); }
 
-.stack-toggle {
-  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 2px;
-  border: 0; background: none; text-align: left; cursor: pointer;
+/* Controls */
+.pill-btn, .circle-btn { border: 0; cursor: pointer; color: var(--ink); background: rgba(255, 240, 228, 0.16); box-shadow: inset 0 1px 0 rgba(255, 240, 228, 0.3); }
+.pill-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 48px; padding: 0 16px; border-radius: 24px; font-weight: 600; white-space: nowrap;
 }
-.stack-toggle b { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
-.stack-toggle b small { font-size: 12.5px; font-weight: 500; color: var(--faint); margin-left: 5px; }
-.stack-toggle > span { font-size: 12.5px; font-weight: 600; }
-.stack-toggle svg { width: 17px; height: 17px; color: var(--faint); transition: transform 0.15s ease; flex: none; }
+.pill-btn svg { width: 20px; height: 20px; flex: none; }
+.pill-btn.cta { background: var(--cta); color: var(--cta-ink); font-weight: 700; }
+.pill-btn.caution { background: color-mix(in srgb, var(--major) 75%, transparent); }
+.pill-btn.ghost { background: none; box-shadow: none; }
+.pill-btn:disabled { opacity: 0.45; cursor: default; }
+.circle-btn { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 24px; }
+.circle-btn svg { width: 24px; height: 24px; }
+.circle-btn.plain { background: none; box-shadow: none; }
+.pill-btn:active:not(:disabled), .circle-btn:active, .up-row:active, .stack-row:active { opacity: 0.6; }
+.glass.pill-btn { background: linear-gradient(180deg, rgba(255, 236, 224, 0.16), rgba(255, 236, 224, 0.07)), color-mix(in srgb, var(--w) 62%, transparent); }
+.spin { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--hair); border-top-color: var(--ink); animation: spin 0.9s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.badge { display: inline-block; font-size: var(--t0); font-weight: 600; line-height: 16px; padding: 4px 8px; border-radius: 12px; white-space: nowrap; background: rgba(255, 240, 228, 0.14); }
+.badge.patch { color: var(--patch-t); } .badge.minor { color: var(--minor-t); } .badge.major, .badge.error, .badge.recreate { color: var(--major-t); }
+
+/* The one main action */
+.bar { position: fixed; z-index: 30; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); max-width: 480px; margin: auto; border-radius: 40px; padding: 8px; }
+.bar .pill-btn { width: 100%; height: 56px; border-radius: 32px; font-size: var(--t2); box-shadow: 0 0 40px -4px color-mix(in srgb, var(--s3) 70%, transparent); }
+.bar .pill-btn svg { width: 24px; height: 24px; }
+.bar-run { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 0 16px; }
+.bar-run div { flex: 1; }
+.bar-run b, .bar-run div span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-run div span { font-size: var(--t0); line-height: 16px; color: var(--muted); }
+body.has-bar .foot { padding-bottom: 112px; }
+
+/* All the containers */
+.search-wrap { position: relative; margin: 16px 0 8px; }
+.search-ic { position: absolute; left: 16px; top: 14px; color: var(--muted); pointer-events: none; }
+.search-ic svg { width: 20px; height: 20px; display: block; }
+.search { width: 100%; height: 48px; border: 0; border-radius: 24px; padding: 0 16px 0 48px; background: rgba(0, 0, 0, 0.24); box-shadow: inset 0 0 0 1px var(--hair); font-size: var(--t1); }
+.search::placeholder { color: var(--muted); opacity: 1; }
+.seg { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.seg button { height: 40px; padding: 0 12px; border: 0; border-radius: 20px; background: rgba(255, 240, 228, 0.1); cursor: pointer; }
+.seg button.on { background: var(--cta); color: var(--cta-ink); font-weight: 600; }
+.seg .n { margin-left: 8px; opacity: 0.75; }
+.stack + .stack { border-top: 1px solid var(--hair); }
+.stack-toggle { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 56px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.stack-toggle:disabled { cursor: default; }
+.stack-toggle b { flex: 1; font-weight: 600; overflow-wrap: anywhere; }
+.stack-toggle small { font-size: var(--t0); font-weight: 400; color: var(--muted); margin-left: 8px; }
+.stack-toggle > span { font-size: var(--t0); color: var(--muted); }
+.stack-toggle > span.hot { color: var(--minor-t); }
+.stack-toggle svg { width: 20px; height: 20px; flex: none; transition: transform 0.15s; }
 .stack-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.stack-row { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 8px 0; cursor: pointer; }
+.stack-row:last-child { margin-bottom: 8px; }
+.sr-left { display: flex; align-items: center; gap: 16px; flex: 1; }
+.sr-info { flex: 1; }
+.sr-name { display: flex; align-items: center; gap: 8px; line-height: 20px; }
+.sr-name-txt, .sr-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sr-sub { font-size: var(--t0); line-height: 16px; color: var(--muted); }
+.sr-right { flex: none; font-size: var(--t0); }
+.warn-ic { color: var(--minor-t); display: inline-flex; }
+.warn-ic svg { width: 16px; height: 16px; }
+.empty { color: var(--muted); padding: 16px 0 24px; }
+.foot { padding: 24px 16px 32px; text-align: center; font-size: var(--t0); color: var(--muted); }
+.foot button { min-height: 48px; padding: 0 8px; border: 0; background: none; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 
-/* Your Stacks */
-.stacks-head { margin-bottom: 12px; }
-.stacks-head h2 { margin: 0 0 10px; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
-.stacks-bar {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; flex-wrap: wrap;
-}
-.seg-wrap { position: relative; max-width: 100%; min-width: 0; }
-.seg {
-  display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px;
-  background: var(--pill-bg); max-width: 100%; overflow-x: auto; scrollbar-width: none;
-}
-.seg::-webkit-scrollbar { display: none; }
-.seg button {
-  border: 0; background: transparent; height: 28px; padding: 0 11px; border-radius: 999px;
-  color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
-  display: inline-flex; align-items: center; gap: 5px;
-}
-.seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(20, 18, 14, 0.08); }
-.seg .n { font-family: var(--mono); font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
-.seg button.on .n { color: var(--muted); }
-
-.search-wrap { position: relative; min-width: 180px; flex: 1 1 200px; max-width: 240px; }
-.search-ic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--faint); pointer-events: none; display: flex; }
-.search-ic svg { width: 14px; height: 14px; }
-.search {
-  width: 100%; height: 34px; border-radius: 999px;
-  border: 1px solid var(--card-border); background: var(--card); color: var(--ink);
-  padding: 0 14px 0 33px; font-size: 13px; outline: none;
-}
-.search:focus { border-color: var(--faint); }
-
-.stacks-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.stack-card {
-  background: var(--card); border: 1px solid var(--card-border);
-  border-radius: 18px; padding: 15px 16px; box-shadow: var(--card-shadow);
-}
-.stack-h { display: flex; align-items: center; justify-content: space-between; margin: 0 4px 10px; }
-.stack-h b { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
-.stack-h span { font-size: 12px; font-weight: 600; }
-
-.stack-row {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 8px 6px; border-radius: 10px; cursor: pointer;
-  transition: background-color 0.12s ease;
-}
-.sr-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
-.sr-info { min-width: 0; flex: 1; }
-.sr-name { font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; min-width: 0; }
-.sr-name-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sr-sub { font-size: 12px; font-family: var(--mono); color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sr-sub.reason { font-family: inherit; color: var(--muted); }
-.sr-right { display: flex; align-items: center; gap: 6px; flex: none; }
-.warn-ic { color: var(--warn); display: inline-flex; cursor: pointer; }
-.warn-ic svg { width: 13px; height: 13px; }
-
-.empty { text-align: center; color: var(--muted); padding: 36px 12px; font-size: 13px; }
-.foot { color: var(--faint); font-size: 12.5px; text-align: center; padding: 28px 0 8px; }
-.foot button { border: 0; background: none; color: var(--brand); font-weight: 600; cursor: pointer; padding: 0 0 0 4px; }
-
-/* Floating Sheets */
-.overlay {
-  position: fixed; inset: 0; z-index: 40;
-  background: rgba(18, 16, 14, 0.44);
-  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-  display: flex; align-items: center; justify-content: center; padding: 16px;
-  animation: fade-in 0.16s ease;
-}
-@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-.sheet {
-  width: 100%; max-width: 480px; max-height: 86vh;
-  background: var(--card); color: var(--ink);
-  border: 1px solid var(--card-border); border-radius: 22px;
-  overflow: hidden; display: flex; flex-direction: column;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
-  animation: rise 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-@keyframes rise { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+/* Sheets */
+.overlay { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; background: rgba(20, 6, 14, 0.55); animation: fade 0.16s; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { transform: translateY(24px); opacity: 0; } }
+.sheet { width: 100%; max-width: 560px; max-height: 90vh; max-height: 90dvh; display: flex; flex-direction: column; border-radius: 32px 32px 0 0; overflow: hidden; animation: rise 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+.sheet:focus { outline: 0; }
 .overlay.still, .overlay.still .sheet { animation: none; }
-.sheet:focus { outline: none; }
-.stack-row:focus-visible, .up-row:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
-.notes-h { font-weight: 600; margin: 10px 0 4px; }
-.notes-h:first-child { margin-top: 0; }
-.sheet-handle { display: none; justify-content: center; padding: 10px 0 2px; }
-.sheet-handle span { width: 36px; height: 4px; border-radius: 999px; background: var(--pill-bg); }
-.sheet-head {
-  padding: 16px 20px; border-bottom: 1px solid var(--card-border);
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-}
-.sheet-body { padding: 18px 20px; overflow-y: auto; display: grid; gap: 14px; }
-.sheet-foot {
-  padding: 13px 20px; background: var(--recessed);
-  border-top: 1px solid var(--card-border);
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-}
-.sheet-acts { display: flex; align-items: center; gap: 8px; }
-.sheet-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--faint); margin-bottom: 6px; }
+.sheet-handle { display: flex; justify-content: center; padding: 8px 0 0; }
+.sheet-handle span { width: 40px; height: 4px; border-radius: 2px; background: rgba(255, 240, 228, 0.4); }
+.sheet-handle, .sheet-head { touch-action: none; }
+.sheet-head { display: flex; align-items: flex-start; gap: 16px; padding: 16px 8px 8px 16px; }
+.sheet-head > div { flex: 1; }
+.sheet-title { font: 700 var(--t4)/40px var(--cond); overflow-wrap: anywhere; }
+.rc-ref { font-size: var(--t0); line-height: 16px; color: var(--muted); overflow-wrap: anywhere; margin-top: 4px; }
+.sheet-body { display: grid; gap: 16px; padding: 8px 16px 24px; overflow-y: auto; overscroll-behavior: contain; }
+.sheet-body > p { color: var(--muted); }
+.ticket { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.ticket .ver { font-size: var(--t2); line-height: 32px; }
+.sheet-label { font-weight: 600; margin-bottom: 8px; }
+.bullets { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.bullets li { position: relative; padding-left: 24px; overflow-wrap: anywhere; }
+.bullets li::before { content: ""; position: absolute; left: 4px; top: 8px; width: 8px; height: 8px; border-radius: 2px; background: var(--c, var(--patch)); }
+.sheet code { font-family: var(--mono); font-size: 0.85em; background: rgba(0, 0, 0, 0.28); border-radius: 4px; padding: 0 4px; }
+.notes-h { font-weight: 600; margin: 16px 0 8px; } .notes-h:first-child { margin-top: 0; }
+.notes-prose { white-space: pre-wrap; overflow-wrap: anywhere; }
+.warn-callout, .guard-box { border-radius: 16px; padding: 16px; background: color-mix(in srgb, var(--major) 45%, transparent); }
+.warn-callout { display: flex; gap: 8px; }
+.warn-callout svg { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+.guard-box { display: grid; gap: 8px; }
+.guard-box .warn-callout { padding: 0; background: none; }
+.guard-check { display: flex; align-items: center; gap: 16px; min-height: 48px; font-weight: 600; cursor: pointer; }
+.guard-check input { width: 24px; height: 24px; margin: 0; flex: none; accent-color: var(--cta); }
+.job-line { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.job-line svg { width: 20px; height: 20px; flex: none; }
+.job-line.done { color: var(--ok); }
+.job-line.failed { color: var(--major-t); overflow-wrap: anywhere; }
+.sheet-foot { display: flex; flex-direction: column; gap: 8px; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--hair); }
+.sheet-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.sheet-acts:empty { display: none; }
+.sheet-acts > .pill-btn { flex: 1 1 auto; }
+.sheet-foot .pill-btn:not(.ghost) { height: 56px; border-radius: 32px; }
+.sheet-foot .cta { font-size: var(--t2); }
+.batch-list { display: grid; }
+.batch-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; min-height: 48px; padding: 8px 0; }
+.batch-row + .batch-row { border-top: 1px solid var(--hair); }
+.batch-who { display: flex; align-items: center; gap: 16px; font-weight: 600; overflow-wrap: anywhere; }
 
-.guard-box {
-  background: var(--warn-soft); border-radius: 13px; padding: 12px 14px;
-  display: grid; gap: 10px;
-}
-.guard-check {
-  display: flex; align-items: center; gap: 9px;
-  font-size: 12.5px; font-weight: 600; color: var(--ink); cursor: pointer;
-}
-.guard-check input { width: 16px; height: 16px; accent-color: var(--brand); margin: 0; flex: none; }
+.timeline-top, .timeline-ticks { display: flex; justify-content: space-between; font-size: var(--t0); color: var(--muted); }
+.timeline-bar { position: relative; height: 32px; margin: 8px 0; border-radius: 8px; background: rgba(0, 0, 0, 0.24); }
+.timeline-line { position: absolute; left: 8px; right: 8px; top: 50%; height: 1px; background: var(--hair); }
+.timeline-dot { position: absolute; top: 8px; width: 8px; height: 16px; margin-left: -4px; border-radius: 4px; background: var(--s3); }
+.opts { display: grid; gap: 8px; }
+.opt { display: grid; grid-template-columns: 24px 1fr; gap: 4px 8px; padding: 12px 16px; border-radius: 16px; background: rgba(0, 0, 0, 0.2); cursor: pointer; }
+.opt.on { box-shadow: inset 0 0 0 2px var(--cta); }
+.opt input[type="radio"] { width: 16px; height: 16px; margin: 4px 0 0; accent-color: var(--cta); }
+.opt b { font-weight: 600; }
+.opt em { font-style: normal; font-size: var(--t0); font-weight: 400; color: var(--ok); margin-left: 8px; }
+.opt span { grid-column: 2; font-size: var(--t0); line-height: 16px; color: var(--muted); }
+.opt .custom { grid-column: 2; width: 100%; height: 48px; margin-top: 8px; padding: 0 16px; border: 0; border-radius: 8px; background: rgba(0, 0, 0, 0.28); font-family: var(--mono); }
 
-.batch-list { background: var(--recessed); border-radius: 13px; padding: 6px 10px; display: grid; gap: 2px; }
-.batch-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 4px; font-size: 13px; }
-.batch-who { display: flex; align-items: center; gap: 8px; font-weight: 650; }
-
-/* 24h Schedule Timeline & Presets */
-.timeline-box { background: var(--recessed); border-radius: 13px; padding: 12px 14px; }
-.timeline-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
-.timeline-bar {
-  position: relative; height: 28px; border-radius: 8px;
-  background: var(--card); border: 1px solid var(--card-border);
-}
-.timeline-line { position: absolute; left: 10px; right: 10px; top: 50%; height: 1px; background: var(--pill-bg); }
-.timeline-dot {
-  position: absolute; top: 50%; transform: translate(-50%, -50%);
-  width: 8px; height: 14px; border-radius: 999px; background: var(--brand);
-}
-.timeline-ticks { display: flex; justify-content: space-between; font: 12px var(--mono); color: var(--faint); margin-top: 6px; }
-
-.opts { display: grid; gap: 7px; }
-.opt {
-  display: grid; grid-template-columns: 18px 1fr; gap: 2px 10px; align-items: start;
-  padding: 10px 12px; border-radius: 12px; background: var(--recessed);
-  border: 1px solid transparent; cursor: pointer;
-}
-.opt.on { border-color: var(--brand); background: var(--brand-soft); }
-.opt input { margin: 3px 0 0; accent-color: var(--brand); }
-.opt b { font-size: 13px; font-weight: 650; }
-.opt em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--ok); margin-left: 6px; }
-.opt span { grid-column: 2; color: var(--muted); font-size: 12px; }
-.opt .custom {
-  grid-column: 2; margin-top: 7px; height: 34px; border-radius: 8px;
-  border: 1px solid var(--card-border); background: var(--card); color: var(--ink);
-  padding: 0 10px; font: 12.5px var(--mono); width: 100%; outline: none;
-}
-
-/* Toast */
 .toast {
-  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
-  transform: translateX(-50%) translateY(16px);
-  background: var(--ink); color: var(--card); padding: 10px 16px; border-radius: 999px;
-  font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-  transition: opacity 0.18s ease, transform 0.18s ease; max-width: calc(100% - 32px); z-index: 60;
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 60; width: max-content; max-width: calc(100% - 32px);
+  padding: 12px 16px; border-radius: 16px; background: var(--cta); color: var(--cta-ink); font-weight: 600;
+  opacity: 0; transform: translate(-50%, 16px); transition: opacity 0.18s, transform 0.18s; pointer-events: none;
 }
-.toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
-.toast.bad { background: var(--bad); color: #FFFFFF; }
+body.has-bar .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.toast.bad { background: var(--major); color: #fff; }
 
 @media (hover: hover) {
-  .pill-btn:hover:not(:disabled) { border-color: var(--faint); transform: translateY(-0.5px); }
-  .pill-btn.cta:hover:not(:disabled) { background: var(--cta-hover); border-color: var(--cta-hover); }
-  .pill-btn.caution:hover:not(:disabled) { background: var(--bad); color: #FFFFFF; }
-  .pill-btn.warn-soft:hover:not(:disabled) { filter: brightness(0.96); }
-  .pill-btn.ghost:hover:not(:disabled) { background: var(--pill-bg); color: var(--ink); transform: none; }
-  .circle-btn:hover { color: var(--ink); border-color: var(--faint); }
-  .circle-btn.plain:hover { background: var(--pill-bg); }
-  .sched-cap:hover { filter: brightness(0.96); }
-  .release-card:hover { transform: translateY(-1.5px); box-shadow: var(--card-shadow-hover); }
-  .stack-row:hover { background: var(--recessed); }
+  .pill-btn:not(.cta):hover:not(:disabled), .circle-btn:hover { background: rgba(255, 240, 228, 0.26); }
+  .pill-btn.cta:hover { filter: brightness(1.06); }
 }
-
-@media (max-width: 680px) {
-  .wrap { padding: 16px 16px 28px; }
-  .topbar { margin-bottom: 20px; gap: 8px; }
-  .hero-title { font-size: 24px; }
-  .stacks-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .search-wrap { flex: 1 1 100%; max-width: none; }
-  .seg { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; background: none; border-radius: 0; overflow: visible; }
-  .seg button { height: 40px; padding: 0 13px; background: var(--pill-bg); font-size: 13px; }
-  .seg button.on { background: var(--cta-bg); color: var(--cta-ink); }
-  .seg button.on .n { color: inherit; }
-  .sched-cap { display: none; }  /* the same setting is in the footer */
-  .hero { margin-bottom: 18px; }
-
-  /* Fingers: nothing smaller than 40 px */
-  .circle-btn { width: 44px; height: 44px; }
-  .circle-btn svg { width: 18px; height: 18px; }
-  .pill-btn, .pill-btn.sm { height: 44px; padding: 0 16px; font-size: 14px; }
-  .search { height: 44px; font-size: 16px; }  /* below 16 px the browser zooms in */
-  .foot { padding-bottom: 20px; }
-  .foot button { min-height: 44px; padding: 0 10px; }
-
-  /* Room for the bar */
-  body.has-bar .wrap { padding-bottom: 96px; }
-  body.has-bar .toast { bottom: calc(88px + env(safe-area-inset-bottom)); }
-  .toast { width: max-content; border-radius: 16px; }
-
-  .stack-card { padding: 4px 12px; border-radius: 16px; }
-  .stack-row { padding: 9px 2px; min-height: 52px; }
-  .sr-name { font-size: 14.5px; }
-
-  /* Sheets come from the bottom, buttons under the thumb */
-  .overlay { align-items: flex-end; padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(12, 11, 9, 0.6); }
-  .sheet { max-width: 100%; border-radius: 22px 22px 0 0; border-bottom: 0; max-height: 90vh; max-height: 90dvh; }
-  .sheet-handle { display: flex; }
-  .sheet-handle, .sheet-head { touch-action: none; }
-  .sheet-head { padding: 8px 10px 12px 18px; }
-  .sheet-body { padding: 16px 18px; overscroll-behavior: contain; }
-  .sheet-body .bullets, .sheet-body .notes-prose { font-size: 14px; }
-  .sheet .rc-ref { white-space: normal; overflow-wrap: anywhere; }
-  .sheet-foot { flex-direction: column; align-items: stretch; flex-wrap: nowrap; padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); }
-  .sheet-foot > .pill-btn { width: 100%; }
-  .sheet-acts:empty { display: none; }
-  .sheet-acts { flex-wrap: wrap; justify-content: center; }
-  .sheet-acts > .pill-btn { flex: 1 1 auto; }
-  .sheet-foot .pill-btn:not(.ghost) { height: 48px; font-size: 15px; }
-  .guard-check { min-height: 44px; font-size: 14px; }
-  .guard-check input { width: 22px; height: 22px; }
-  .batch-row { flex-wrap: wrap; gap: 2px 10px; }
-  .batch-who { min-width: 0; overflow-wrap: anywhere; }
-  .opt { padding: 13px 12px; }
-  .opt .custom { height: 44px; font-size: 16px; }
+@media (min-width: 800px) {
+  .hero { height: 560px; }
+  .top { padding: 24px 32px 16px; } .count { padding: 0 32px; }
+  main { padding: 0 32px; }
+  main:not(.solo) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+  main:not(.solo) .side { display: grid; gap: 24px; }
+  main.solo { max-width: 784px; }
+  .panel { padding: 24px 24px 8px; }
+  .overlay { align-items: center; padding: 16px; }
+  .sheet { border-radius: 32px; max-height: 86vh; }
+  .sheet-handle { display: none; }
+  .sheet-head { padding: 24px 16px 8px 24px; } .sheet-body { padding: 8px 24px 24px; } .sheet-foot { padding: 16px 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation-duration: 2s !important; }
+  *, :root { transition: none !important; }
   .overlay, .sheet { animation: none !important; }
+  .spin { animation-duration: 3s; }
 }
 </style>
 </head>
@@ -569,54 +282,55 @@ a { color: inherit; text-decoration: none; }
     <symbol id="i-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
     <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0M3 3l18 18"/></symbol>
     <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
-    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
   </defs>
 </svg>
 
-<div class="wrap">
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-logo">
-        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <path d="M9.5 19.5a6.5 6.5 0 0 0 13 0" stroke="#FFFDF9" stroke-width="2.3" stroke-linecap="round" opacity="0.75"/>
-          <path d="M16 7.5v11.5m0-11.5-4.5 4.5m4.5-4.5 4.5 4.5" stroke="#FFFDF9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-      <div class="brand-text"><b>updock</b><span id="sub"></span></div>
-    </div>
-    <div class="topbar-actions">
-      <button class="sched-cap" id="schedCapBtn" type="button"><svg><use href="#i-clock"/></svg><span id="schedCapTxt"></span></button>
-      <button class="circle-btn" id="themeBtn" type="button" aria-label="Theme"></button>
-      <button class="pill-btn sm" id="checkBtn" type="button"><svg><use href="#i-refresh"/></svg><span></span></button>
-    </div>
-  </header>
+<div class="lamps" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="hero">
+  <svg viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--s1)"/><stop offset=".55" stop-color="var(--s2)"/><stop offset=".82" stop-color="var(--s3)"/></linearGradient>
+      <radialGradient id="sun"><stop stop-color="#fff3da"/><stop offset=".16" stop-color="#ffe2b0" stop-opacity=".85"/><stop offset="1" stop-color="var(--s3)" stop-opacity="0"/></radialGradient>
+      <linearGradient id="sea" x2="0" y2="1"><stop stop-color="var(--s3)" stop-opacity=".85"/><stop offset=".5" stop-color="var(--s2)"/><stop offset="1" stop-color="var(--w)"/></linearGradient>
+      <linearGradient id="quay" x2="0" y2="1"><stop stop-color="var(--s2)"/><stop offset=".14" stop-color="var(--w)"/></linearGradient>
+      <linearGradient id="lit" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".34"/><stop offset=".18" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".3"/></linearGradient>
+      <pattern id="rib" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M1 0V8" stroke="#000" stroke-opacity=".17" stroke-width="2"/></pattern>
+    </defs>
+    <path fill="url(#sky)" d="M0-200H1600V480H0z"/>
+    <circle cx="960" cy="440" r="330" fill="url(#sun)"/>
+    <g fill="var(--s2)" opacity=".6"><path d="M0 446h210l18-22h92l16 22h290v14H0zM1090 446h70v-22h180v22h260v14h-510z"/><path d="M118 446V330h7v116zM60 334h150v6H60zM150 446V340h6v106zM1420 446V316h7v130zM1330 320h200v6h-200zM1466 446V326h6v120z"/></g>
+    <path fill="url(#sea)" d="M0 458H1600V600H0z"/>
+    <g fill="#fff0cf" opacity=".5"><path d="M890 470h140v2H890zM860 484h210v2H860zM910 498h90v2h-90zM870 512h150v2H870z"/></g>
+    <g fill="var(--w)"><path d="M1130 470l22 40h330l40-40h-92v-34h-44v34z"/><path d="M1180 438h52v32h-52zM1238 438h52v32h-52zM1296 438h52v32h-52zM1209 404h52v32h-52z" opacity=".8"/></g>
+    <path fill="url(#quay)" d="M0 536H1600V600H0z"/>
+    <g fill="none" stroke="var(--w)"><path stroke-width="12" d="M584 540V236M1016 540V236"/><path stroke-width="16" d="M540 236H1060"/><path stroke-width="5" d="M584 300l48-56M1016 300l-48-56"/></g>
+    <g fill="#fff3da"><circle cx="640" cy="250" r="5"/><circle cx="960" cy="250" r="5"/></g>
+    <g opacity=".22" fill="#ffe9c4"><path d="M640 250l-70 286h150zM960 250l-80 286h150z"/></g>
+    <path d="M610 540h380l24 8H586z" opacity=".35"/>
+    <g id="boxes"></g>
+  </svg>
+  <div class="top"><b>updock</b><button class="pill-btn glass blur" id="checkBtn" type="button"></button></div>
+  <div class="count" aria-live="polite"><strong id="num" hidden></strong><div><h1 id="title"></h1><p id="sub"></p></div></div>
+</header>
 
-  <main>
-    <section class="hero" id="hero"></section>
-    <section id="deck"></section>
-    <section id="stacksSection">
-      <div class="stacks-head">
-        <h2 id="stacksTitle"></h2>
-        <div class="stacks-bar">
-          <div class="seg-wrap"><div class="seg" id="seg" role="tablist"></div></div>
-          <div class="search-wrap">
-            <span class="search-ic"><svg><use href="#i-search"/></svg></span>
-            <input class="search" id="q" type="search" autocomplete="off">
-          </div>
-        </div>
-      </div>
+<main id="main" class="solo">
+  <section class="panel glass" id="safePanel" hidden><h2 id="safeTitle"></h2><p id="safeHelp"></p><div id="safeList"></div></section>
+  <div class="side">
+    <section class="panel glass" id="riskPanel" hidden><h2 id="riskTitle"></h2><p id="riskHelp"></p><div id="riskList"></div></section>
+    <section class="panel glass" id="todoPanel" hidden><h2 id="todoTitle"></h2><div id="todoList"></div></section>
+    <section class="panel glass" id="allPanel" hidden>
+      <h2 id="stacksTitle"></h2>
+      <div class="search-wrap"><span class="search-ic"><svg><use href="#i-search"/></svg></span><input class="search" id="q" type="search" autocomplete="off"></div>
+      <div class="seg" id="seg"></div>
       <div id="list"></div>
     </section>
-  </main>
+  </div>
+</main>
+<footer class="foot" id="foot"></footer>
 
-  <footer class="foot" id="foot"></footer>
-</div>
-
-<div class="bar" id="bar"></div>
+<div class="bar glass blur" id="bar" hidden></div>
 <div id="sheetHost"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -636,30 +350,32 @@ const icon = (id) => `<svg><use href="#i-${id}"/></svg>`;
 
 const I18N = {
   en: {
-    loading: "Loading…", check: "Check", checking: "Checking…", running: "Running…", search: "Search stacks…",
+    loading: "Loading…", check: "Check", checking: "Checking…", running: "Running…", search: "Search…",
     f_all: "All", f_updates: "Updates", f_attention: "Needs attention", f_current: "Up to date", f_other: "Not watched",
     k_patch: "Patch", k_minor: "New", k_major: "Major", k_rebuild: "Build", k_unknown: "Build",
     r_rebuild: "new build, same version", r_ignored: "version ignored",
     now: "just now", min: (n) => `${n}m ago`, h: (n) => `${n}h ago`, d: (n) => `${n}d ago`, never: "never",
-    today: "today", tomorrow: "tomorrow", next_short: (t) => `Next ${t}`,
+    today: "today", tomorrow: "tomorrow", next_short: (t) => `next ${t}`,
     unreachable: "Server unreachable: ",
     t_check: "Check started", t_update: (n) => `Updating ${n}`, t_ignore: (n) => `${n}: version ignored`,
     t_rollback: (n) => `Rolling back ${n}`, t_recreate: (n) => `Recreating ${n}`,
     queued_all: (n) => `${n} update${n > 1 ? "s" : ""} queued`,
     queued: "queued…", failed: "failed: ",
-    b_update: "Update", b_review: "Review & update", b_details: "Full details", b_recreate: "Recreate",
+    b_update: "Update", b_review: "Read", b_recreate: "Recreate",
     b_rollback_to: (v) => `Back to ${v}`, b_confirm_rb: "Confirm rollback?", b_prev: "previous",
-    b_undo: "Roll back", b_retry: "Retry", b_ignore: "Ignore", b_notes_link: "GitHub", b_close: "Close",
+    b_ignore: "Ignore", b_notes_link: "GitHub", b_close: "Close",
     breaking: "Possible breaking changes — review notes before updating.",
     guard_label: "I've read the release notes & backed up my config",
     p_recreate: "recreate", p_ignored: "ignored", p_error: "error", p_self: "self",
-    sub: (a) => `Checked ${a}`,
-    n_updates: (n) => `${n} release${n > 1 ? "s" : ""} waiting.`,
-    all_good: "All clear at home.",
+    sub: (a) => `checked ${a}`,
+    n_updates: (n) => `update${n > 1 ? "s" : ""} waiting`,
+    all_good: "All up to date",
+    safe_title: "Safe", safe_help: "Fixes and new features, one at a time.",
+    safe_done: "Done", safe_done_help: "Tap a line to roll back.",
+    risk_title: "Read first", risk_help: "These may change your settings.", todo_title: "Needs attention",
     watched: (n) => `${n} containers watched`,
-    attention: (n) => ` · ${n} need${n > 1 ? "" : "s"} attention`,
-    update_safe: (n) => `Update ${n} safe`,
-    stacks_title: "Your stacks",
+    update_safe: (n) => n > 1 ? `Update ${n}` : "Update",
+    stacks_title: "All containers",
     stack_ready: (n) => `${n} ready`,
     stack_recreate: (n) => `${n} to recreate`, stack_error: (n) => `${n} error${n > 1 ? "s" : ""}`,
     stack_current: "All current",
@@ -672,7 +388,7 @@ const I18N = {
     cadence_day: (n) => `${n}× / day`,
     cadence_week: "Weekly",
     custom: "Custom", custom_help: "Comma-separated: 03:30 (daily), sun 03:30 (weekly), every 6h.",
-    cancel: "Cancel", save: "Save", saved: "Frequency saved", recommended: "RECOMMENDED",
+    cancel: "Cancel", save: "Save", saved: "Frequency saved", recommended: "recommended",
     p_night: ["Every night", "03:30 — updates wait quietly for your morning."],
     p_twice: ["Morning and evening", "07:00 and 19:00 — daytime fixes arrive the same evening."],
     p_6h: ["Every 6 hours", "03:30, 09:30, 15:30, 21:30 — for projects that release often."],
@@ -684,9 +400,7 @@ const I18N = {
     batch_start: "Start updates",
     highlights: "Release notes",
     status_label: "Status",
-    running_ver: "Running version",
     src_github: "GitHub", src_env: "Env", src_label: "OCI label", src_unknown: "Registry",
-    theme_toggle: "Toggle light or dark mode",
   },
   fr: {
     loading: "Chargement…", check: "Vérifier", checking: "Vérification…", running: "En cours…", search: "Rechercher…",
@@ -694,25 +408,27 @@ const I18N = {
     k_patch: "Correctif", k_minor: "Nouveau", k_major: "Majeure", k_rebuild: "Build", k_unknown: "Build",
     r_rebuild: "nouvelle build, même version", r_ignored: "version ignorée",
     now: "à l'instant", min: (n) => `il y a ${n} min`, h: (n) => `il y a ${n} h`, d: (n) => `il y a ${n} j`, never: "jamais",
-    today: "aujourd'hui", tomorrow: "demain", next_short: (t) => `Prochaine ${t}`,
+    today: "aujourd'hui", tomorrow: "demain", next_short: (t) => `prochaine ${t}`,
     unreachable: "Serveur injoignable : ",
     t_check: "Vérification lancée", t_update: (n) => `Mise à jour de ${n}`, t_ignore: (n) => `${n} : version ignorée`,
     t_rollback: (n) => `Retour arrière de ${n}`, t_recreate: (n) => `Recréation de ${n}`,
     queued_all: (n) => `${n} mise${n > 1 ? "s" : ""} à jour en file`,
     queued: "en file…", failed: "échec : ",
-    b_update: "Mettre à jour", b_review: "Examiner", b_details: "Détails", b_recreate: "Recréer",
+    b_update: "Mettre à jour", b_review: "Lire", b_recreate: "Recréer",
     b_rollback_to: (v) => `Revenir à ${v}`, b_confirm_rb: "Confirmer le retour ?", b_prev: "précédente",
-    b_undo: "Revenir en arrière", b_retry: "Réessayer", b_ignore: "Ignorer", b_notes_link: "GitHub", b_close: "Fermer",
+    b_ignore: "Ignorer", b_notes_link: "GitHub", b_close: "Fermer",
     breaking: "Changements cassants possibles : lis les notes avant.",
     guard_label: "J'ai lu les notes de version et sauvegardé ma config",
     p_recreate: "à recréer", p_ignored: "ignorée", p_error: "erreur", p_self: "lui-même",
-    sub: (a) => `Vérifié ${a}`,
-    n_updates: (n) => `${n} mise${n > 1 ? "s" : ""} à jour en attente.`,
-    all_good: "Tout est à jour.",
+    sub: (a) => `vérifié ${a}`,
+    n_updates: (n) => `mise${n > 1 ? "s" : ""} à jour`,
+    all_good: "Tout est à jour",
+    safe_title: "Sans risque", safe_help: "Correctifs et nouveautés, un par un.",
+    safe_done: "C'est fait", safe_done_help: "Touche une ligne pour revenir en arrière.",
+    risk_title: "À lire avant", risk_help: "Ces versions peuvent changer tes réglages.", todo_title: "À traiter",
     watched: (n) => `${n} conteneurs suivis`,
-    attention: (n) => ` · ${n} à traiter`,
-    update_safe: (n) => `Mettre à jour (${n})`,
-    stacks_title: "Vos stacks",
+    update_safe: (n) => n > 1 ? `Mettre à jour les ${n}` : "Mettre à jour",
+    stacks_title: "Tous les conteneurs",
     stack_ready: (n) => `${n} prête${n > 1 ? "s" : ""}`,
     stack_recreate: (n) => `${n} à recréer`, stack_error: (n) => `${n} erreur${n > 1 ? "s" : ""}`,
     stack_current: "À jour",
@@ -725,7 +441,7 @@ const I18N = {
     cadence_day: (n) => `${n}× / jour`,
     cadence_week: "Hebdo",
     custom: "Personnalisée", custom_help: "Séparées par des virgules : 03:30, dim 03:30, every 6h.",
-    cancel: "Annuler", save: "Enregistrer", saved: "Fréquence enregistrée", recommended: "RECOMMANDÉ",
+    cancel: "Annuler", save: "Enregistrer", saved: "Fréquence enregistrée", recommended: "recommandé",
     p_night: ["Chaque nuit", "03:30 — les notifications t'attendent au réveil."],
     p_twice: ["Matin et soir", "07:00 et 19:00 — un correctif du jour arrive le soir même."],
     p_6h: ["Toutes les 6 heures", "03:30, 09:30, 15:30, 21:30 — pour les projets très actifs."],
@@ -737,9 +453,7 @@ const I18N = {
     batch_start: "Lancer",
     highlights: "Notes de version",
     status_label: "Statut",
-    running_ver: "Version active",
     src_github: "GitHub", src_env: "Env", src_label: "Label OCI", src_unknown: "Registre",
-    theme_toggle: "Basculer thème clair ou sombre",
   },
 };
 
@@ -747,24 +461,6 @@ const LANG = I18N[document.documentElement.dataset.lang] ? document.documentElem
 const T = I18N[LANG];
 const LOCALE = LANG === "fr" ? "fr-FR" : undefined;
 document.documentElement.lang = LANG;
-
-const TILE_PALETTES = [
-  ["#E6F5EE", "#15805A", "#132B22", "#3DD69C"],
-  ["#E5F3F8", "#0F6E8C", "#112832", "#4CC3E8"],
-  ["#FCECE7", "#D4522A", "#2D1A13", "#F06E45"],
-  ["#FDF2DF", "#A8620B", "#2B2110", "#F5A623"],
-  ["#ECEEF2", "#4A5568", "#23272F", "#A0AEC0"],
-  ["#EAF3E6", "#3F6A34", "#192716", "#7FD16C"],
-  ["#FCECEB", "#C9332B", "#2F1916", "#F27A66"],
-];
-
-function tileStyle(name) {
-  let h = 0;
-  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
-  const p = TILE_PALETTES[h % TILE_PALETTES.length];
-  return `--tlb:${p[0]};--tlf:${p[1]};--tdb:${p[2]};--tdf:${p[3]}`;
-}
-const tileHtml = (name, small) => `<span class="${small ? "tile-sm" : "tile"}" style="${tileStyle(name)}">${esc((name[0] || "C").toUpperCase())}</span>`;
 
 const FILTERS = [
   ["all", T.f_all, () => true],
@@ -775,6 +471,8 @@ const FILTERS = [
 ];
 const STATUS_ORDER = { update: 0, rebuild: 0, recreate: 1, error: 2, ignored: 3, current: 4, pending: 6, other: 7 };
 const isUpdate = (c) => ["update", "rebuild"].includes(c.status);
+const isRisky = (c) => c.kind === "major" || c.breaking;
+const isSafe = (c) => isUpdate(c) && c.can_update && !isRisky(c) && !c.job && !c.self;
 const kindLabel = (k) => T["k_" + k] || k;
 const PRESETS = [["03:30", "p_night", true], ["07:00, 19:00", "p_twice"], ["every 6h", "p_6h"],
                  ["every 1h", "p_1h"], ["sun 03:30", "p_week"]];
@@ -787,7 +485,6 @@ const SOURCE_MAP = { github: T.src_github, env: T.src_env, label: T.src_label, u
 let data = null;
 let filter = "all";
 let openStacks = new Set();
-const PHONE = window.matchMedia("(max-width: 680px)");
 let query = "";
 let timer = null;
 let busyLocal = new Set();
@@ -800,17 +497,7 @@ let schedChoice = null;
 let schedCustom = "";
 
 try { filter = localStorage.getItem("updock.filter") || "all"; } catch (e) {}
-try {
-  const savedTheme = localStorage.getItem("updock.theme");
-  if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme;
-} catch (e) {}
-
-function isDarkMode() {
-  const dt = document.documentElement.dataset.theme;
-  if (dt === "dark") return true;
-  if (dt === "light") return false;
-  return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-}
+try { document.documentElement.dataset.mood = localStorage.getItem("updock.mood") || ""; } catch (e) {}
 
 function ago(t) {
   if (!t) return T.never;
@@ -831,13 +518,6 @@ function untilTime(t) {
   next.setDate(next.getDate() + 1);
   const day = next.toDateString() === d.toDateString() ? T.tomorrow : d.toLocaleDateString(LOCALE, { weekday: "long" });
   return `${day} ${tm}`;
-}
-
-function untilCompact(t) {
-  if (!t) return "—";
-  const d = new Date(t * 1000);
-  const tm = d.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit", hour12: false });
-  return t * 1000 - Date.now() < 86400000 ? tm : `${d.toLocaleDateString(LOCALE, { weekday: "short" })} ${tm}`;
 }
 
 async function api(path, method = "GET") {
@@ -892,7 +572,9 @@ async function act(action, name) {
 }
 
 async function executeBatch() {
-  const list = data.containers.filter((c) => isUpdate(c) && c.can_update && c.kind !== "major" && !c.breaking && !c.job && !c.self);
+  // Top of the quay first, so that each one can be lifted.
+  const height = (c) => Math.max(...quay.cols.map((col) => col.indexOf(c.name)));
+  const list = data.containers.filter(isSafe).sort((a, b) => height(b) - height(a));
   batchOpen = false;
   renderSheets();
   if (!list.length) return;
@@ -955,85 +637,72 @@ function formatNotes(notes, maxLines = 0) {
   return html;
 }
 
-/* A major or breaking update goes through the detail sheet first. */
-function updateBtn(c, label = T.b_update) {
-  return c.kind === "major" || c.breaking
-    ? `<button class="pill-btn sm caution" type="button" data-open-detail="${esc(c.name)}">${esc(T.b_review)}</button>`
-    : `<button class="pill-btn sm cta" type="button" data-act="update" data-name="${esc(c.name)}">${icon("up")}<span>${esc(label)}</span></button>`;
+/* A container's colour says what waits for it. */
+const COLOR = { patch: "--patch", minor: "--minor", major: "--major" };
+const colors = {};  // once updated, a container has no kind left: it keeps its colour
+const colorOf = (c) => {
+  if (c.job?.state !== "done" || !colors[c.name]) colors[c.name] = `var(${isRisky(c) ? "--major" : COLOR[c.kind] || "--build"})`;
+  return colors[c.name];
+};
+const miniHtml = (c, small) => `<span class="mini${small ? "-sm" : ""}" style="--c:${colorOf(c)}"></span>`;
+
+/* The quay: one container per update, nine at most, three columns. They keep
+   their place between two redraws; those that leave are carried away and the
+   ones above come down. */
+const quay = { cols: [[], [], []], els: new Map() };
+const SLOTS = 9;
+const X = (col) => 616 + col * 125;
+const Y = (row) => 480 - row * 58;
+
+function drawBoxes(updates) {
+  const host = $("#boxes"), first = !quay.ready;
+  quay.ready = true;
+  const byName = new Map(updates.map((c) => [c.name, c]));
+  // Those to read first at the bottom: they stay when "update all" is done.
+  const order = [...updates.filter(isRisky), ...updates.filter((c) => !isRisky(c)).reverse()].map((c) => c.name);
+  const more = order.length > SLOTS;
+  const room = more ? SLOTS - 1 : SLOTS;
+  const there = quay.cols.flat().filter((n) => byName.has(n)).slice(0, room);
+  const want = [...there, ...order.filter((n) => !there.includes(n)).slice(0, room - there.length)];
+  if (more) want.unshift("+");
+  const place = (el, x, y) => { el.style.transform = `translate(${x}px, ${y}px)`; };
+
+  quay.cols = quay.cols.map((col, i) => col.filter((n, j) => {
+    if (want.includes(n)) return true;
+    const el = quay.els.get(n);
+    quay.els.delete(n);
+    el.classList.add("gone");
+    place(el, X(i) + 520, Y(j) - 64);
+    setTimeout(() => el.remove(), 900);
+    return false;
+  }));
+  for (const n of want) {
+    if (quay.els.has(n)) continue;
+    const i = quay.cols.reduce((best, col, k) => col.length < quay.cols[best].length ? k : best, 0);
+    quay.cols[i].push(n);
+    const el = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    el.setAttribute("class", "box");
+    if (n !== "+") el.dataset.openDetail = n;
+    const label = n.length > 14 ? n.slice(0, 12) + "…" : n;
+    el.innerHTML = ["", "url(#rib)", "url(#lit)"].map((f) => `<rect width="118" height="55" rx="3" fill="${f}"/>`).join("")
+      + `<text x="59" y="33" text-anchor="middle" stroke="#000" stroke-opacity=".35" stroke-width="3" paint-order="stroke">${esc(label)}</text>`;
+    host.append(el);
+    quay.els.set(n, el);
+    if (!first) { place(el, X(i), Y(quay.cols[i].length - 1) - 240); el.style.opacity = 0; el.getBoundingClientRect(); el.style.opacity = ""; }
+  }
+  quay.cols.forEach((col, i) => col.forEach((n, j) => {
+    const el = quay.els.get(n), c = byName.get(n);
+    el.firstChild.setAttribute("fill", c ? colorOf(c) : "var(--w)");
+    if (!c) el.querySelector("text").textContent = "+ " + (order.length - room);
+    const lifted = c?.job?.state === "running" && j === col.length - 1;
+    place(el, X(i), Y(j) - (lifted ? 64 : 0));
+  }));
 }
 
-function cardJobHtml(c) {
-  const j = c.job;
-  if (!j) return "";
-  // Only when this very update changed the image: after a failed download,
-  // rolling back would undo an older, unrelated update.
-  const undoBtn = c.can_rollback && j.undo
-    ? `<button type="button" class="pill-btn sm" data-open-detail="${esc(c.name)}">${icon("undo")}<span>${esc(T.b_undo)}</span></button>` : "";
-  if (j.state === "queued" || j.state === "running") {
-    return `<div class="job-box">
-      <div class="job-line"><span style="display:inline-flex;align-items:center;gap:7px"><span class="spin"></span>${esc(j.msg || T.queued)}</span></div>
-      <div class="progress-track"><div class="progress-fill"></div></div>
-    </div>`;
-  }
-  if (j.state === "done") {
-    return `<div class="rc-foot">
-      <span class="job-line done">${icon("check")}<span>${esc(j.msg)}</span></span>
-      ${undoBtn ? `<div class="rc-actions">${undoBtn}</div>` : ""}
-    </div>`;
-  }
-  return `<div class="rc-foot">
-    <span class="job-line failed" data-msg="${esc(j.msg)}" title="${esc(j.msg)}">${icon("x")}<span>${esc(T.failed + j.msg)}</span></span>
-    <div class="rc-actions">${undoBtn}${c.can_update ? updateBtn(c, T.b_retry) : ""}</div>
-  </div>`;
-}
-
-function releaseCard(c, total) {
-  const isCaution = c.kind === "major" || c.breaking;
-  const isWide = total === 1 || (total % 2 === 1 && isCaution);
-  const pillKind = c.kind || (c.status === "rebuild" ? "rebuild" : isUpdate(c) ? "patch" : "");
-  const srcText = c.source && SOURCE_MAP[c.source] ? SOURCE_MAP[c.source] : "";
-  const notesHtml = c.notes ? formatNotes(c.notes, 3) : "";
-
-  let footHtml = "";
-  if (c.job) {
-    footHtml = cardJobHtml(c);
-  } else {
-    const btns = [];
-    if (isUpdate(c)) btns.push(`<button class="circle-btn plain" type="button" title="${esc(T.b_ignore)}" data-act="ignore" data-name="${esc(c.name)}">${icon("mute")}</button>`);
-    if (c.url) btns.push(`<a class="circle-btn plain" title="${esc(T.b_notes_link)}" href="${esc(c.url)}" target="_blank" rel="noopener">${icon("ext")}</a>`);
-    if (c.can_update) btns.push(updateBtn(c));
-    footHtml = `<div class="rc-foot">
-      <button class="pill-btn sm ghost" type="button" data-open-detail="${esc(c.name)}">${esc(T.b_details)}</button>
-      <div class="rc-actions">${btns.join("")}</div>
-    </div>`;
-  }
-
-  return `<article class="release-card${isWide ? " span-wide" : ""}" data-open-detail="${esc(c.name)}">
-    <div class="rc-head">
-      <div class="rc-who">
-        ${tileHtml(c.name, false)}
-        <div style="min-width:0;flex:1">
-          <div class="rc-name">${esc(c.name)}</div>
-          <div class="rc-ref">${esc(c.project)} · ${esc(c.ref)}</div>
-        </div>
-      </div>
-      ${pillKind ? `<span class="badge ${esc(pillKind)}">${esc(kindLabel(pillKind))}</span>` : ""}
-    </div>
-    <div class="ticket">
-      ${versionTicketHtml(c)}
-      ${srcText ? `<span style="font-size:12px;color:var(--muted);font-weight:550">${esc(srcText)}</span>` : ""}
-    </div>
-    ${c.breaking ? `<div class="warn-callout">${icon("warn")}<span>${esc(T.breaking)}</span></div>` : ""}
-    ${notesHtml}
-    ${footHtml}
-  </article>`;
-}
-
-/* Phone: name, versions and one button; notes and the rest are one tap away. */
+/* Name, versions and one button; notes and the rest are one tap away. */
 function updateRow(c) {
   const j = c.job;
   const busyJob = j && ["queued", "running"].includes(j.state);
-  const label = `aria-label="${esc(T.b_update + " : " + c.name)}"`;
   let note = "", side = "";
   if (busyJob) {
     note = `<div class="up-note">${esc(j.msg || T.queued)}</div>`;
@@ -1043,27 +712,36 @@ function updateRow(c) {
     side = `<span class="ok-ic">${icon("check")}</span>`;
   } else {
     if (j) note = `<div class="up-note failed">${esc(T.failed + j.msg)}</div>`;
-    if (c.can_update) side = c.kind === "major" || c.breaking
-      ? `<button class="pill-btn sm caution" type="button" data-open-detail="${esc(c.name)}">${esc(T.b_review)}</button>`
-      : `<button class="circle-btn cta" type="button" ${label} data-act="update" data-name="${esc(c.name)}">${icon(j ? "refresh" : "up")}</button>`;
+    if (c.can_update) side = isRisky(c)
+      ? `<button class="pill-btn" type="button" data-open-detail="${esc(c.name)}">${esc(T.b_review)}</button>`
+      : `<button class="circle-btn" type="button" aria-label="${esc(T.b_update + " : " + c.name)}" data-act="update" data-name="${esc(c.name)}">${icon(j ? "refresh" : "up")}</button>`;
   }
   const version = j?.state === "done" ? "" : c.latest && c.latest !== c.current ? versionTicketHtml(c)
     : `<div class="up-note">${esc(REASON[c.status] || c.current || "")}</div>`;
-  return `<div class="up-row" role="button" tabindex="0" data-open-detail="${esc(c.name)}">
-    ${tileHtml(c.name, false)}
-    <div class="up-main"><div class="up-name">${esc(c.name)}</div>${version}${note}</div>
-    <div class="up-side">${side}</div>
-  </div>`;
+  return rowHtml(c, version + note, side);
 }
 
-/* Phone: the bar at the bottom, "update all" then the progress. */
+function todoRow(c) {
+  const j = c.job;
+  const busyJob = j && ["queued", "running"].includes(j.state);
+  const txt = busyJob ? j.msg || T.queued : j?.state === "failed" ? T.failed + j.msg : c.reason;
+  const side = busyJob ? `<span class="spin"></span>`
+    : c.can_recreate ? `<button class="pill-btn" type="button" data-act="recreate" data-name="${esc(c.name)}">${esc(T.b_recreate)}</button>` : "";
+  return rowHtml(c, `<div class="up-note${busyJob ? "" : " failed"}">${esc(txt)}</div>`, side);
+}
+
+const rowHtml = (c, text, side) => `<div class="up-row" role="button" tabindex="0" data-open-detail="${esc(c.name)}">
+    ${miniHtml(c)}<div class="up-main"><div class="up-name">${esc(c.name)}</div>${text}</div>${side ? `<div class="up-side">${side}</div>` : ""}
+  </div>`;
+
+/* The bar at the bottom: "update all", then the progress. */
 function barHtml(safe) {
   const jobs = data.containers.filter((c) => c.job && ["queued", "running"].includes(c.job.state));
   if (jobs.length) {
     const c = jobs.find((x) => x.job.state === "running") || jobs[0];
-    return `<span class="spin"></span><div class="bar-txt"><b>${esc(c.name)}</b><span>${esc(c.job.msg || T.queued)} · ${esc(T.bar_left(jobs.length - 1))}</span></div>`;
+    return `<div class="bar-run"><span class="spin"></span><div><b>${esc(c.name)}</b><span>${esc(c.job.msg || T.queued)} · ${esc(T.bar_left(jobs.length - 1))}</span></div></div>`;
   }
-  return safe.length > 1
+  return safe.length
     ? `<button class="pill-btn cta" id="allBtn" type="button">${icon("up")}<span>${esc(T.update_safe(safe.length))}</span></button>` : "";
 }
 
@@ -1085,19 +763,19 @@ function stackRowHtml(c) {
     rightEl = `<span class="badge rebuild">${esc(kindLabel("rebuild"))} ↑</span>`;
   } else if (c.status === "recreate") {
     rightEl = c.can_recreate
-      ? `<button class="pill-btn sm warn-soft" type="button" data-act="recreate" data-name="${esc(c.name)}">${esc(T.b_recreate)}</button>`
+      ? `<button class="pill-btn" type="button" data-act="recreate" data-name="${esc(c.name)}">${esc(T.b_recreate)}</button>`
       : `<span class="badge recreate">${esc(T.p_recreate)}</span>`;
   } else if (c.status === "error") {
     rightEl = `<span class="badge error">${esc(T.p_error)}</span>`;
   } else if (c.status === "ignored") {
     rightEl = `<span class="badge ignored">${esc(T.p_ignored)}</span>`;
   } else {
-    rightEl = `<span style="font-family:var(--mono);font-size:12px;color:var(--muted)">${esc(c.current || "—")}</span>`;
+    rightEl = `<span class="ver-old">${esc(c.current || "—")}</span>`;
   }
 
   return `<div class="stack-row" role="button" tabindex="0" data-open-detail="${esc(c.name)}">
     <div class="sr-left">
-      ${tileHtml(c.name, true)}
+      ${miniHtml(c, true)}
       <div class="sr-info">
         <div class="sr-name">
           <span class="sr-name-txt">${esc(c.name)}</span>
@@ -1145,8 +823,8 @@ function renderTimelineHtml(spec) {
   const { hours, weekly } = parseScheduleHours(spec);
   return `<div id="schedTimeline" class="timeline-box">
     <div class="timeline-top">
-      <span style="font-weight:600">${esc(T.cadence_title)}</span>
-      <span style="font-family:var(--mono)">${esc(weekly ? T.cadence_week : T.cadence_day(hours.length))}</span>
+      <span>${esc(T.cadence_title)}</span>
+      <span>${esc(weekly ? T.cadence_week : T.cadence_day(hours.length))}</span>
     </div>
     <div class="timeline-bar">
       <div class="timeline-line"></div>
@@ -1165,14 +843,14 @@ function sheetHtml() {
   if (detailName) {
     const c = data.containers.find((x) => x.name === detailName);
     if (!c) { detailName = null; return ""; }
-    const needsGuard = c.can_update && (c.kind === "major" || c.breaking);
+    const needsGuard = c.can_update && isRisky(c);
     const busyJob = c.job && ["queued", "running"].includes(c.job.state);
     const srcText = c.source && SOURCE_MAP[c.source] ? SOURCE_MAP[c.source] : "";
     const rbReady = rollbackConfirm === c.name;
 
     const leftActs = [];
-    if (c.url) leftActs.push(`<a class="pill-btn sm ghost" href="${esc(c.url)}" target="_blank" rel="noopener">${icon("ext")}<span>${esc(T.b_notes_link)}</span></a>`);
-    if (isUpdate(c) && !busyJob) leftActs.push(`<button class="pill-btn sm ghost" type="button" data-act="ignore" data-name="${esc(c.name)}">${icon("mute")}<span>${esc(T.b_ignore)}</span></button>`);
+    if (c.url) leftActs.push(`<a class="pill-btn ghost" href="${esc(c.url)}" target="_blank" rel="noopener">${icon("ext")}<span>${esc(T.b_notes_link)}</span></a>`);
+    if (isUpdate(c) && !busyJob) leftActs.push(`<button class="pill-btn ghost" type="button" data-act="ignore" data-name="${esc(c.name)}">${icon("mute")}<span>${esc(T.b_ignore)}</span></button>`);
 
     const rightActs = [];
     if (busyJob) {
@@ -1180,29 +858,26 @@ function sheetHtml() {
     } else {
       if (c.can_rollback) {
         rightActs.push(rbReady
-          ? `<button class="pill-btn sm caution" type="button" data-act="rollback" data-name="${esc(c.name)}">${icon("undo")}<span>${esc(T.b_confirm_rb)}</span></button>`
-          : `<button class="pill-btn sm" type="button" data-rb-arm="${esc(c.name)}">${icon("undo")}<span>${esc(T.b_rollback_to(c.rollback_to || T.b_prev))}</span></button>`);
+          ? `<button class="pill-btn caution" type="button" data-act="rollback" data-name="${esc(c.name)}">${icon("undo")}<span>${esc(T.b_confirm_rb)}</span></button>`
+          : `<button class="pill-btn" type="button" data-rb-arm="${esc(c.name)}">${icon("undo")}<span>${esc(T.b_rollback_to(c.rollback_to || T.b_prev))}</span></button>`);
       }
       if (c.can_recreate) {
-        rightActs.push(`<button class="pill-btn sm warn-soft" type="button" data-act="recreate" data-name="${esc(c.name)}">${icon("refresh")}<span>${esc(T.b_recreate)}</span></button>`);
+        rightActs.push(`<button class="pill-btn" type="button" data-act="recreate" data-name="${esc(c.name)}">${icon("refresh")}<span>${esc(T.b_recreate)}</span></button>`);
       }
       if (c.can_update) {
         rightActs.push(needsGuard
-          ? `<button class="pill-btn sm caution" type="button" data-act="update" data-name="${esc(c.name)}"${majorConfirmed ? "" : " disabled"}>${icon("up")}<span>${esc(T.b_update)}</span></button>`
-          : `<button class="pill-btn sm cta" type="button" data-act="update" data-name="${esc(c.name)}">${icon("up")}<span>${esc(T.b_update)}</span></button>`);
+          ? `<button class="pill-btn caution" type="button" data-act="update" data-name="${esc(c.name)}"${majorConfirmed ? "" : " disabled"}>${icon("up")}<span>${esc(T.b_update)}</span></button>`
+          : `<button class="pill-btn cta" type="button" data-act="update" data-name="${esc(c.name)}">${icon("up")}<span>${esc(T.b_update)}</span></button>`);
       }
     }
 
     return `<div class="overlay" data-close-sheet="1">
-      <div class="sheet" role="dialog" aria-modal="true" tabindex="-1">
+      <div class="sheet glass blur" role="dialog" aria-modal="true" tabindex="-1" style="--c:${colorOf(c)}">
         <div class="sheet-handle"><span></span></div>
         <div class="sheet-head">
-          <div class="rc-who">
-            ${tileHtml(c.name, false)}
-            <div style="min-width:0;flex:1">
-              <div class="rc-name">${esc(c.name)}${c.self ? ` <span class="badge neutral" style="margin-left:4px">${esc(T.p_self)}</span>` : ""}</div>
-              <div class="rc-ref">${esc(c.project)} · ${esc(c.ref)}</div>
-            </div>
+          <div>
+            <div class="sheet-title">${esc(c.name)}</div>
+            <div class="rc-ref">${esc(c.project)} · ${esc(c.ref)}</div>
           </div>
           <button class="circle-btn plain" type="button" data-close-sheet="1" aria-label="${esc(T.b_close)}">${icon("x")}</button>
         </div>
@@ -1212,13 +887,10 @@ function sheetHtml() {
             ${srcText ? `<span class="badge neutral">${esc(srcText)}</span>` : (c.kind ? `<span class="badge ${esc(c.kind)}">${esc(kindLabel(c.kind))}</span>` : "")}
           </div>
           ${c.warning ? `<div class="warn-callout">${icon("warn")}<span>${esc(c.warning)}</span></div>` : ""}
-          ${c.job ? `<div class="job-box">
-            ${busyJob ? `<div class="job-line"><span style="display:inline-flex;align-items:center;gap:7px"><span class="spin"></span>${esc(c.job.msg || T.queued)}</span></div><div class="progress-track"><div class="progress-fill"></div></div>`
-              : c.job.state === "done" ? `<div class="job-line done">${icon("check")}<span>${esc(c.job.msg)}</span></div>`
-              : `<div class="job-line failed" data-msg="${esc(c.job.msg)}">${icon("x")}<span>${esc(T.failed + c.job.msg)}</span></div>`}
-          </div>` : ""}
+          ${!c.job || busyJob ? "" : c.job.state === "done" ? `<div class="job-line done">${icon("check")}<span>${esc(c.job.msg)}</span></div>`
+            : `<div class="job-line failed">${icon("x")}<span>${esc(T.failed + c.job.msg)}</span></div>`}
           ${needsGuard ? `<div class="guard-box">
-            <div class="warn-callout" style="padding:0;background:transparent">${icon("warn")}<span>${esc(T.breaking)}</span></div>
+            <div class="warn-callout">${icon("warn")}<span>${esc(T.breaking)}</span></div>
             <label class="guard-check"><input type="checkbox" id="majorGuardCheck"${majorConfirmed ? " checked" : ""}><span>${esc(T.guard_label)}</span></label>
           </div>` : ""}
           ${c.notes ? `<div><div class="sheet-label">${esc(T.highlights)}</div>${formatNotes(c.notes, 0)}</div>`
@@ -1233,25 +905,25 @@ function sheetHtml() {
   }
 
   if (batchOpen) {
-    const safe = data.containers.filter((c) => isUpdate(c) && c.can_update && c.kind !== "major" && !c.breaking && !c.job && !c.self);
-    const skipped = data.containers.filter((c) => isUpdate(c) && (c.kind === "major" || c.breaking || c.self));
+    const safe = data.containers.filter(isSafe);
+    const skipped = data.containers.filter((c) => isUpdate(c) && (isRisky(c) || c.self));
     return `<div class="overlay" data-close-sheet="1">
-      <div class="sheet" role="dialog" aria-modal="true" tabindex="-1">
+      <div class="sheet glass blur" role="dialog" aria-modal="true" tabindex="-1">
         <div class="sheet-handle"><span></span></div>
         <div class="sheet-head">
-          <b style="font-size:16px">${esc(T.batch_title(safe.length))}</b>
+          <b class="sheet-title">${esc(T.batch_title(safe.length))}</b>
           <button class="circle-btn plain" type="button" data-close-sheet="1" aria-label="${esc(T.b_close)}">${icon("x")}</button>
         </div>
         <div class="sheet-body">
-          <div style="font-size:13px;color:var(--muted)">${esc(T.batch_help)}</div>
+          <p>${esc(T.batch_help)}</p>
           <div class="batch-list">
-            ${safe.map((c) => `<div class="batch-row"><span class="batch-who">${tileHtml(c.name, true)}<span>${esc(c.name)}</span></span>${versionTicketHtml(c)}</div>`).join("")}
+            ${safe.map((c) => `<div class="batch-row"><span class="batch-who">${miniHtml(c, true)}<span>${esc(c.name)}</span></span>${versionTicketHtml(c)}</div>`).join("")}
           </div>
           ${skipped.length ? `<div class="warn-callout">${icon("warn")}<span>${esc(T.batch_skip(skipped.map((s) => s.name).join(", ")))}</span></div>` : ""}
         </div>
         <div class="sheet-foot">
-          <button class="pill-btn sm ghost" type="button" data-close-sheet="1">${esc(T.cancel)}</button>
-          <button class="pill-btn sm cta" type="button" id="confirmBatchBtn">${icon("up")}<span>${esc(T.batch_start)}</span></button>
+          <button class="pill-btn ghost" type="button" data-close-sheet="1">${esc(T.cancel)}</button>
+          <button class="pill-btn cta" type="button" id="confirmBatchBtn">${icon("up")}<span>${esc(T.batch_start)}</span></button>
         </div>
       </div>
     </div>`;
@@ -1269,14 +941,14 @@ function sheetHtml() {
       <b>${esc(title)}${rec ? `<em>${esc(T.recommended)}</em>` : ""}</b><span>${esc(help)}</span></label>`;
 
     return `<div class="overlay" data-close-sheet="1">
-      <div class="sheet" role="dialog" aria-modal="true" tabindex="-1">
+      <div class="sheet glass blur" role="dialog" aria-modal="true" tabindex="-1">
         <div class="sheet-handle"><span></span></div>
         <div class="sheet-head">
-          <b style="font-size:16px">${esc(T.sched_title)}</b>
+          <b class="sheet-title">${esc(T.sched_title)}</b>
           <button class="circle-btn plain" type="button" data-close-sheet="1" aria-label="${esc(T.b_close)}">${icon("x")}</button>
         </div>
         <div class="sheet-body">
-          <div style="font-size:13px;color:var(--muted)">${esc(T.sched_help)}</div>
+          <p>${esc(T.sched_help)}</p>
           ${renderTimelineHtml(activeSpec)}
           <div class="opts">
             ${PRESETS.map(([v, k, rec]) => opt(v, T[k][0], T[k][1], rec)).join("")}
@@ -1288,8 +960,8 @@ function sheetHtml() {
           </div>
         </div>
         <div class="sheet-foot">
-          <button class="pill-btn sm ghost" type="button" data-close-sheet="1">${esc(T.cancel)}</button>
-          <button class="pill-btn sm cta" type="button" id="schedSave">${esc(T.save)}</button>
+          <button class="pill-btn ghost" type="button" data-close-sheet="1">${esc(T.cancel)}</button>
+          <button class="pill-btn cta" type="button" id="schedSave">${esc(T.save)}</button>
         </div>
       </div>
     </div>`;
@@ -1345,75 +1017,69 @@ function render() {
   if (!data) return;
   const cs = data.containers;
   const updates = cs.filter(isUpdate);
-  const deckItems = cs.filter((c) => isUpdate(c) || c.job?.action === "update");
-  const attention = cs.filter(FILTERS[2][2]);
-  const watched = cs.filter((c) => !["other", "pending"].includes(c.status)).length;
-  const safe = updates.filter((c) => c.can_update && c.kind !== "major" && !c.breaking && !c.job && !c.self);
+  const listed = cs.filter((c) => isUpdate(c) || c.job?.action === "update");
+  const safe = updates.filter(isSafe);
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  const root = document.documentElement;
 
-  const phone = PHONE.matches;
-  $("#sub").textContent = data.checking ? T.checking : T.sub(ago(data.last_check));
-  $("#schedCapTxt").textContent = untilCompact(data.next_check);
-  $("#schedCapBtn").title = `${T.sched_title} (${untilTime(data.next_check)})`;
+  root.dataset.mood = updates.length ? "" : "calm";
+  try { localStorage.setItem("updock.mood", root.dataset.mood); } catch (e) {}
+  drawBoxes(updates);
 
-  const tb = $("#themeBtn");
-  tb.innerHTML = icon(isDarkMode() ? "sun" : "moon");
-  tb.title = T.theme_toggle;
+  $("#num").hidden = !updates.length;
+  $("#num").textContent = updates.length;
+  $("#title").textContent = updates.length ? T.n_updates(updates.length) : T.all_good;
+  $("#sub").textContent = T.watched(cs.filter((c) => !["other", "pending"].includes(c.status)).length)
+    + " · " + (data.checking ? T.checking : T.sub(ago(data.last_check)));
 
   const cb = $("#checkBtn");
   cb.disabled = data.checking || busyLocal.has("check:");
-  cb.querySelector("span").textContent = data.checking ? T.running : T.check;
-  cb.querySelector("svg").style.animation = data.checking ? "spin 1s linear infinite" : "";
+  cb.textContent = data.checking ? T.running : T.check;
 
-  const subLine = `<p class="hero-sub">${esc(T.watched(watched))}${attention.length ? esc(T.attention(attention.length)) : ""}</p>`;
-  setHtml($("#hero"), `<div>${updates.length
-    ? `<h1 class="hero-title">${esc(T.n_updates(updates.length))}</h1>${subLine}`
-    : `<div class="hero-ok"><span class="hero-check">${icon("check")}</span><div><h1 class="hero-title">${esc(T.all_good)}</h1>${subLine}</div></div>`}</div>
-    ${safe.length > 1 && !phone ? `<button class="pill-btn cta" id="allBtn" type="button">${icon("up")}<span>${esc(T.update_safe(safe.length))}</span></button>` : ""}`);
+  const safeRows = listed.filter((c) => !isRisky(c)).sort(byName);
+  const riskRows = listed.filter(isRisky).sort(byName);
+  const todoRows = cs.filter((c) => FILTERS[2][2](c) && !listed.includes(c)).sort(byName);
+  const allDone = safeRows.every((c) => c.job?.state === "done");
+  $("#safeTitle").textContent = allDone ? T.safe_done : T.safe_title;
+  $("#safeHelp").textContent = allDone ? T.safe_done_help : T.safe_help;
+  for (const [id, rows, fn] of [["safe", safeRows, updateRow], ["risk", riskRows, updateRow], ["todo", todoRows, todoRow]]) {
+    $(`#${id}Panel`).hidden = !rows.length;
+    setHtml($(`#${id}List`), rows.map(fn).join(""));
+  }
+  $("#main").classList.toggle("solo", !safeRows.length);
+  $("#allPanel").hidden = false;
 
-  const sortedDeck = deckItems.slice().sort((a, b) =>
-    ((a.kind === "major" || a.breaking) - (b.kind === "major" || b.breaking)) || a.name.localeCompare(b.name));
-  setHtml($("#deck"), !sortedDeck.length ? "" : phone
-    ? `<div class="up-list">${sortedDeck.map(updateRow).join("")}</div>`
-    : `<div class="deck">${sortedDeck.map((c) => releaseCard(c, sortedDeck.length)).join("")}</div>`);
-  const bar = phone ? barHtml(safe) : "";
+  const bar = barHtml(safe);
+  $("#bar").hidden = !bar;
   setHtml($("#bar"), bar);
   document.body.classList.toggle("has-bar", !!bar);
 
-  $("#stacksTitle").textContent = T.stacks_title;
   setHtml($("#seg"), FILTERS.map(([id, label, fn]) => {
     const n = cs.filter(fn).length;
     if (!n && id !== "all" && id !== filter) return "";
-    return `<button type="button" class="${filter === id ? "on" : ""}" data-filter="${id}"><span>${esc(label)}</span><span class="n">${n}</span></button>`;
+    return `<button type="button" class="${filter === id ? "on" : ""}" aria-pressed="${filter === id}" data-filter="${id}">${esc(label)}<span class="n">${n}</span></button>`;
   }).join(""));
 
   const fn = (FILTERS.find((f) => f[0] === filter) || FILTERS[0])[2];
   const q = query.trim().toLowerCase();
-  const shown = cs.filter((c) => fn(c) && (!q || (c.name + " " + c.ref + " " + c.project).toLowerCase().includes(q)));
   const groups = {};
-  for (const c of shown) (groups[c.project] ||= []).push(c);
-  const names = Object.keys(groups).sort((a, b) => {
-    const score = (g) => Math.min(...groups[g].map((c) => STATUS_ORDER[c.status] ?? 9));
-    return score(a) - score(b) || a.localeCompare(b);
-  });
+  for (const c of cs) {
+    if (fn(c) && (!q || (c.name + " " + c.ref + " " + c.project).toLowerCase().includes(q))) (groups[c.project] ||= []).push(c);
+  }
+  const rank = (g) => Math.min(...groups[g].map((c) => STATUS_ORDER[c.status] ?? 9));
+  const forced = filter !== "all" || !!q;  // a filter or a search unfolds
+  setHtml($("#list"), Object.keys(groups).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b)).map((g) => {
+    const rows = groups[g].slice().sort((a, b) => (STATUS_ORDER[a.status] ?? 9) - (STATUS_ORDER[b.status] ?? 9) || byName(a, b));
+    const count = (s) => rows.filter((r) => r.status === s).length;
+    const ready = rows.filter(isUpdate).length;
+    const txt = count("recreate") ? T.stack_recreate(count("recreate")) : count("error") ? T.stack_error(count("error"))
+      : ready ? T.stack_ready(ready) : T.stack_current;
+    const open = forced || openStacks.has(g);
+    return `<div class="stack"><button class="stack-toggle" type="button" aria-expanded="${open}" data-stack="${esc(g)}"${forced ? " disabled" : ""}>
+      <b>${esc(g)}<small>${rows.length}</small></b><span class="${txt === T.stack_current ? "" : "hot"}">${esc(txt)}</span>${forced ? "" : icon("down")}</button>${open ? rows.map(stackRowHtml).join("") : ""}</div>`;
+  }).join("") || `<div class="empty">${esc(T.empty)}</div>`);
 
-  setHtml($("#list"), names.length ? `<div class="stacks-grid">${names.map((g) => {
-    const rows = groups[g].slice().sort((a, b) => (STATUS_ORDER[a.status] ?? 9) - (STATUS_ORDER[b.status] ?? 9) || a.name.localeCompare(b.name));
-    const readyN = rows.filter(isUpdate).length;
-    const recN = rows.filter((r) => r.status === "recreate").length;
-    const errN = rows.filter((r) => r.status === "error").length;
-    const sumTxt = recN ? T.stack_recreate(recN) : errN ? T.stack_error(errN) : readyN ? T.stack_ready(readyN) : T.stack_current;
-    const sumCol = recN || errN ? "var(--warn)" : readyN ? "var(--brand)" : "var(--muted)";
-    if (phone) {  // folded, except what needs attention; a filter or a search unfolds
-      const forced = filter !== "all" || !!q;
-      const open = forced || openStacks.has(g);
-      const seen = open ? rows : rows.filter(FILTERS[2][2]);
-      return `<div class="stack-card"><button class="stack-toggle" type="button" aria-expanded="${open}" data-stack="${esc(g)}"${forced ? " disabled" : ""}>
-        <b>${esc(g)}<small>${rows.length}</small></b><span style="color:${sumCol}">${esc(sumTxt)}</span>${forced ? "" : icon("down")}</button>${seen.map(stackRowHtml).join("")}</div>`;
-    }
-    return `<div class="stack-card"><div class="stack-h"><b>${esc(g)}</b><span style="color:${sumCol}">${esc(sumTxt)}</span></div>${rows.map(stackRowHtml).join("")}</div>`;
-  }).join("")}</div>` : `<div class="empty">${esc(T.empty)}</div>`);
-
-  setHtml($("#foot"), `${esc(T.foot(scheduleLabel(data.schedule)))}<button type="button" id="schedBtn">${esc(T.change)}</button>`);
+  setHtml($("#foot"), `${esc(T.foot(scheduleLabel(data.schedule)))} · ${esc(T.next_short(untilTime(data.next_check)))} <button type="button" id="schedBtn">${esc(T.change)}</button>`);
   if (!schedOpen) renderSheets();
 }
 
@@ -1457,13 +1123,7 @@ document.addEventListener("input", (e) => {
 });
 
 document.addEventListener("click", (e) => {
-  if (e.target.closest("#themeBtn")) {
-    const next = isDarkMode() ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("updock.theme", next); } catch (err) {}
-    return render();
-  }
-  if (e.target.closest("#schedCapBtn") || e.target.closest("#schedBtn")) {
+  if (e.target.closest("#schedBtn")) {
     detailName = null;
     batchOpen = false;
     schedOpen = true;
@@ -1536,7 +1196,7 @@ window.addEventListener("popstate", () => { if (sheetKey) closeSheet(); });
 /* Drag a sheet down by its top to close it. */
 let drag = null;
 document.addEventListener("pointerdown", (e) => {
-  if (!PHONE.matches || !e.target.closest(".sheet-handle, .sheet-head") || e.target.closest("button")) return;
+  if (window.innerWidth >= 800 || !e.target.closest(".sheet-handle, .sheet-head") || e.target.closest("button")) return;
   drag = { y: e.clientY, id: e.pointerId, dy: 0 };
 });
 document.addEventListener("pointermove", (e) => {
@@ -1554,17 +1214,16 @@ for (const end of ["pointerup", "pointercancel"]) document.addEventListener(end,
   if (sheet) sheet.style.transform = "";
 });
 
-$("#sub").textContent = T.loading;
-$("#schedCapTxt").textContent = "—";
-$("#checkBtn span").textContent = T.check;
+$("#title").textContent = T.loading;
+$("#checkBtn").textContent = T.check;
 $("#stacksTitle").textContent = T.stacks_title;
+$("#riskTitle").textContent = T.risk_title;
+$("#riskHelp").textContent = T.risk_help;
+$("#todoTitle").textContent = T.todo_title;
 $("#q").placeholder = T.search;
-$("#themeBtn").innerHTML = icon(isDarkMode() ? "sun" : "moon");
-$("#themeBtn").title = T.theme_toggle;
 $("#checkBtn").addEventListener("click", () => act("check"));
 $("#q").addEventListener("input", (e) => { query = e.target.value; render(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
-PHONE.addEventListener("change", render);
 setInterval(() => { if (data && !schedOpen) render(); }, 30000);
 load();
 </script>
