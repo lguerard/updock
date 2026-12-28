@@ -1522,12 +1522,18 @@ def finish_self_job():
 
 UI_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui.html")
 FONTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")
-FONTS = ("barlow-400", "barlow-600", "barlow-700", "barlow-condensed-700")
+FONTS = ("barlow-400", "barlow-600", "barlow-700", "barlow-condensed-700",
+         "space-grotesk", "jetbrains-mono")
 ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 ASSETS = {
     "harbour-dusk.webp": "image/webp",
     "harbour-calm.webp": "image/webp",
     "icon-192.png": "image/png",
+    "box-patch.webp": "image/webp",
+    "box-minor.webp": "image/webp",
+    "box-major.webp": "image/webp",
+    "box-build.webp": "image/webp",
+    "box-more.webp": "image/webp",
 }
 
 

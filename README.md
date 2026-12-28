@@ -44,7 +44,8 @@ release. Then you update (or roll back) from your phone.
   read first are apart; every container is grouped by compose project, with
   filters, search, live progress, *update all* (majors excluded), *recreate* for
   containers left on a deleted image, *check now*. Nothing is loaded from the
-  Internet, fonts included ([Barlow](fonts/OFL.txt), OFL).
+  Internet, fonts included ([Barlow](fonts/OFL.txt), [Space Grotesk](fonts/OFL-SpaceGrotesk.txt),
+  [JetBrains Mono](fonts/OFL-JetBrainsMono.txt), OFL).
 - **No surprise majors.** A tag like `postgres:16-alpine` stays on 16.x;
   changing major is your call, in your compose file.
 - **Small.** One Python file with no dependencies, one HTML page. English and French.
