@@ -6,7 +6,9 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#2c1030">
 <title>updock</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%23D4522A'/%3E%3Cpath d='M9.5 19.5a6.5 6.5 0 0 0 13 0' stroke='%23FFFDF9' stroke-width='2.3' stroke-linecap='round' fill='none' opacity='.75'/%3E%3Cpath d='M16 7.5v11.5m0-11.5-4.5 4.5m4.5-4.5 4.5 4.5' stroke='%23FFFDF9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="/assets/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/icon-192.png">
+<link rel="preload" as="image" href="/assets/harbour-dusk.webp">
 <style>
 @font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url(/fonts/barlow-400.woff2) format("woff2"); }
 @font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url(/fonts/barlow-600.woff2) format("woff2"); }
@@ -39,34 +41,96 @@
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; background: var(--w); }
 body {
-  margin: 0; position: relative; min-height: 100vh; overflow-x: clip;
+  margin: 0; position: relative; min-height: 100vh; min-height: 100dvh; overflow-x: clip;
   background: var(--w); color: var(--ink);
   font: 400 var(--t1)/24px Barlow, system-ui, sans-serif; font-variant-numeric: tabular-nums;
 }
 button, input { font: inherit; color: inherit; }
 button { -webkit-tap-highlight-color: transparent; }
+.box, button, .up-row, .stack-row { touch-action: manipulation; }
 a { color: inherit; text-decoration: none; }
 h1, h2, p { margin: 0; }
 [hidden] { display: none !important; }
 :is(button, a, input, .up-row, .stack-row):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
-/* Full-bleed hero */
-.hero { position: relative; height: 528px; overflow: hidden; }
+/* Full-bleed hero with generated dusk/calm harbour artwork & living overlays */
+.hero {
+  position: relative; height: 528px; overflow: hidden;
+  background: linear-gradient(180deg, var(--s1) 0%, var(--s2) 56%, var(--w) 100%);
+}
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(18, 6, 22, 0.56) 0%, rgba(18, 6, 22, 0.18) 26%, transparent 48%),
+    linear-gradient(180deg, transparent 76%, var(--w) 99%);
+}
 .hero > svg {
   position: absolute; inset: 0; width: 100%; height: 100%;
   -webkit-mask-image: linear-gradient(#000 88%, transparent); mask-image: linear-gradient(#000 88%, transparent);
 }
-.top, .count { position: relative; display: flex; align-items: center; gap: 16px; max-width: 1120px; margin: auto; padding: 16px; }
-.top b { flex: 1; font: 700 var(--t3)/32px var(--cond); }
-.count { align-items: flex-start; padding-block: 0; }
+.bg-dusk, .bg-calm { pointer-events: none; }
+.bg-calm { opacity: 0; transition: opacity 1.6s ease; }
+:root[data-mood="calm"] .bg-calm { opacity: 1; }
+
+.top, .count { position: relative; z-index: 2; display: flex; align-items: center; gap: 16px; max-width: 1120px; margin: auto; padding: 16px; }
+.top b { flex: 1; font: 700 var(--t3)/32px var(--cond); text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35); }
+.count { align-items: flex-start; padding-block: 0; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.38); }
 .count strong { flex: none; font: 700 var(--t5)/88px var(--cond); letter-spacing: -0.02em; }
 .count h1 { font: 600 var(--t3)/32px Barlow, sans-serif; padding-top: 16px; }
 .count p { max-width: 48ch; }
 :root[data-mood="calm"] .count h1 { font: 700 var(--t4)/40px var(--cond); }
-.box { cursor: pointer; transition: transform 0.8s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.4s; }
-.box.gone { opacity: 0; transition: transform 0.8s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.3s 0.5s; pointer-events: none; }
-.still .box { transition: none; }
-.box text { font: 700 17px var(--cond); fill: #fff; }
+
+.box { cursor: pointer; transition: transform 0.85s cubic-bezier(0.34, 0.86, 0.24, 1), opacity 0.4s; }
+.box.gone { opacity: 0; transition: transform 1.05s cubic-bezier(0.42, 0, 0.22, 1), opacity 0.35s 0.68s; pointer-events: none; }
+.box-inner { transform-box: fill-box; transform-origin: 50% 0%; transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+.box text { font: 700 18px var(--cond); fill: #fff8f0; letter-spacing: 0.015em; }
+.box.hoisted .box-inner { animation: sway 2.8s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: rotate(-0.65deg); } 50% { transform: rotate(0.65deg); } }
+.still .box, .still .box-inner { transition: none; animation: none; }
+
+/* Living ambient light overlays calibrated to generated 1600x800 harbour scene */
+.stars { opacity: 0.16; transition: opacity 1.8s ease; }
+:root[data-mood="calm"] .stars { opacity: 0.86; }
+.star { animation: twinkle var(--d, 4.5s) ease-in-out var(--dl, 0s) infinite; }
+@keyframes twinkle { 0%, 100% { opacity: 0.28; } 50% { opacity: 1; } }
+
+.lh-beam { transform-origin: 371px 470px; animation: lighthouse-sweep 9s ease-in-out infinite; }
+@keyframes lighthouse-sweep {
+  0%, 100% { opacity: 0.1; transform: rotate(-6deg) scaleX(0.76); }
+  40% { opacity: 0.72; transform: rotate(2.5deg) scaleX(1.06); }
+  68% { opacity: 0.28; transform: rotate(-1.5deg) scaleX(0.9); }
+}
+
+.beacon { animation: beacon 3.6s ease-in-out var(--dl, 0s) infinite; }
+@keyframes beacon { 0%, 62%, 100% { opacity: 0.25; } 78% { opacity: 1; } }
+
+.ripple { animation: shimmer var(--d, 6.5s) ease-in-out var(--dl, 0s) infinite alternate; }
+@keyframes shimmer { from { opacity: 0.12; transform: translateX(-12px); } to { opacity: 0.44; transform: translateX(14px); } }
+
+.beam { transform-box: view-box; opacity: 0.5; transition: opacity 0.5s ease; }
+.beam-l { transform-origin: 602px 335px; }
+.beam-c { transform-origin: 798px 335px; }
+.beam-r { transform-origin: 992px 335px; }
+body.checking .beam { opacity: 0.92; }
+body.checking .beam-l { animation: sweep-l 2.5s ease-in-out infinite alternate; }
+body.checking .beam-c { animation: sweep-c 3.1s ease-in-out infinite alternate; }
+body.checking .beam-r { animation: sweep-r 2.5s ease-in-out infinite alternate; }
+@keyframes sweep-l { from { transform: rotate(-10deg); } to { transform: rotate(12deg); } }
+@keyframes sweep-c { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+@keyframes sweep-r { from { transform: rotate(10deg); } to { transform: rotate(-12deg); } }
+
+#trolley { transition: transform 0.72s cubic-bezier(0.32, 0.72, 0, 1); }
+#spreader { transition: transform 0.58s cubic-bezier(0.32, 0.72, 0, 1); }
+#cableL1, #cableL2, #cableR1, #cableR2 { transform-origin: 0 346px; transition: transform 0.58s cubic-bezier(0.32, 0.72, 0, 1); }
+.trolley-beam { opacity: 0.22; transition: opacity 0.4s ease; }
+#trolley.ready .trolley-beam { opacity: 0.5; }
+#trolley.hoisting .trolley-beam { opacity: 0.85; }
+.trolley-lamp { opacity: 0.68; transition: opacity 0.35s ease; }
+#trolley.ready .trolley-lamp { opacity: 0.95; }
+#trolley.hoisting .trolley-lamp { opacity: 1; animation: beacon 1.3s ease-in-out infinite; }
+.spreader-led { fill: #ffd88a; transition: fill 0.3s ease; }
+#trolley.hoisting .spreader-led { fill: #7ee8c9; }
+.still #trolley, .still #spreader, .still #cableL1, .still #cableL2, .still #cableR1, .still #cableR2 { transition: none; }
 
 /* Glass. Panels sit on a smooth gradient, where a blur cannot be seen: only
    what floats above content pays for one. */
@@ -84,7 +148,7 @@ h1, h2, p { margin: 0; }
 .lamps i:nth-child(3) { width: 720px; height: 720px; left: -160px; top: 1080px; background: radial-gradient(closest-side, color-mix(in srgb, var(--s2) 70%, transparent), transparent); }
 body { isolation: isolate; }
 
-main { position: relative; max-width: 1120px; margin: -40px auto 0; padding: 0 8px; display: grid; gap: 24px; }
+main { position: relative; z-index: 3; max-width: 1120px; margin: -40px auto 0; padding: 0 8px; display: grid; gap: 24px; }
 .side { display: contents; }
 .panel { border-radius: 24px; padding: 24px 16px 8px; }
 .panel h2 { font: 600 var(--t2)/24px Barlow, sans-serif; }
@@ -93,11 +157,17 @@ main { position: relative; max-width: 1120px; margin: -40px auto 0; padding: 0 8
 /* Containers in a list */
 .mini, .mini-sm {
   flex: none; display: block; width: 40px; height: 24px; border-radius: 4px;
-  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.2) 0 1px, transparent 1px 5px), linear-gradient(rgba(255, 255, 255, 0.28), transparent 30%), var(--c);
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.28) 0 2px, transparent 2px calc(100% - 2px), rgba(0, 0, 0, 0.34) calc(100% - 2px)),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0 1px, rgba(255, 255, 255, 0.1) 1px 2px, transparent 2px 5px),
+    linear-gradient(rgba(255, 255, 255, 0.3), transparent 34%, rgba(0, 0, 0, 0.16)),
+    var(--c);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 3px 8px -3px rgba(0, 0, 0, 0.45);
 }
 .mini-sm { width: 24px; height: 16px; border-radius: 3px; }
-.up-row { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 8px 0; cursor: pointer; }
-.up-row + .up-row { border-top: 1px solid var(--hair); }
+.up-row { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 8px 8px; margin: 0 -8px; border-radius: 16px; cursor: pointer; transition: background-color 0.16s ease; }
+.up-row + .up-row { position: relative; }
+.up-row + .up-row::before { content: ""; position: absolute; left: 8px; right: 8px; top: 0; height: 1px; background: var(--hair); }
 .up-main { flex: 1; }
 .up-name { font-weight: 600; line-height: 20px; overflow-wrap: anywhere; }
 .up-note { font-size: var(--t0); line-height: 16px; color: var(--muted); margin-top: 4px; }
@@ -105,8 +175,9 @@ main { position: relative; max-width: 1120px; margin: -40px auto 0; padding: 0 8
 .up-note.done { color: var(--ok); }
 .up-row .ver { display: block; margin-top: 4px; white-space: normal; overflow-wrap: break-word; }
 .up-side { flex: none; display: grid; place-items: center; min-width: 48px; min-height: 48px; }
-.ok-ic { color: var(--ok); }
+.ok-ic { color: var(--ok); animation: pop 0.28s cubic-bezier(0.22, 1.4, 0.36, 1); }
 .ok-ic svg { width: 24px; height: 24px; display: block; }
+@keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
 .ver { font-size: var(--t0); line-height: 16px; }
 .ver-old { color: var(--muted); }
@@ -115,20 +186,28 @@ main { position: relative; max-width: 1120px; margin: -40px auto 0; padding: 0 8
 .ver-new.patch { color: var(--patch-t); } .ver-new.minor { color: var(--minor-t); } .ver-new.major { color: var(--major-t); }
 
 /* Controls */
-.pill-btn, .circle-btn { border: 0; cursor: pointer; color: var(--ink); background: rgba(255, 240, 228, 0.16); box-shadow: inset 0 1px 0 rgba(255, 240, 228, 0.3); }
+.pill-btn, .circle-btn {
+  border: 0; cursor: pointer; color: var(--ink);
+  background: rgba(255, 240, 228, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 228, 0.3);
+  transition: background-color 0.16s ease, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease;
+}
 .pill-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   height: 48px; padding: 0 16px; border-radius: 24px; font-weight: 600; white-space: nowrap;
 }
-.pill-btn svg { width: 20px; height: 20px; flex: none; }
+.pill-btn svg { width: 20px; height: 20px; flex: none; transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+#checkBtn svg { width: 17px; height: 17px; }
+body.checking #checkBtn svg { animation: spin 0.9s linear infinite; }
 .pill-btn.cta { background: var(--cta); color: var(--cta-ink); font-weight: 700; }
 .pill-btn.caution { background: color-mix(in srgb, var(--major) 75%, transparent); }
 .pill-btn.ghost { background: none; box-shadow: none; }
 .pill-btn:disabled { opacity: 0.45; cursor: default; }
 .circle-btn { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 24px; }
-.circle-btn svg { width: 24px; height: 24px; }
+.circle-btn svg { width: 24px; height: 24px; transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
 .circle-btn.plain { background: none; box-shadow: none; }
-.pill-btn:active:not(:disabled), .circle-btn:active, .up-row:active, .stack-row:active { opacity: 0.6; }
+.pill-btn:active:not(:disabled), .circle-btn:active { transform: scale(0.96); }
+.up-row:active, .stack-row:active { background: rgba(255, 240, 228, 0.1); }
 .glass.pill-btn { background: linear-gradient(180deg, rgba(255, 236, 224, 0.16), rgba(255, 236, 224, 0.07)), color-mix(in srgb, var(--w) 62%, transparent); }
 .spin { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--hair); border-top-color: var(--ink); animation: spin 0.9s linear infinite; flex: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -136,13 +215,17 @@ main { position: relative; max-width: 1120px; margin: -40px auto 0; padding: 0 8
 .badge.patch { color: var(--patch-t); } .badge.minor { color: var(--minor-t); } .badge.major, .badge.error, .badge.recreate { color: var(--major-t); }
 
 /* The one main action */
-.bar { position: fixed; z-index: 30; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); max-width: 480px; margin: auto; border-radius: 40px; padding: 8px; }
+.bar { position: fixed; z-index: 30; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); max-width: 480px; margin: auto; border-radius: 40px; padding: 8px; overflow: hidden; animation: bar-in 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes bar-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 .bar .pill-btn { width: 100%; height: 56px; border-radius: 32px; font-size: var(--t2); box-shadow: 0 0 40px -4px color-mix(in srgb, var(--s3) 70%, transparent); }
 .bar .pill-btn svg { width: 24px; height: 24px; }
-.bar-run { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 0 16px; }
+.bar-run { position: relative; display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 0 16px; }
 .bar-run div { flex: 1; }
 .bar-run b, .bar-run div span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar-run div span { font-size: var(--t0); line-height: 16px; color: var(--muted); }
+.bar-track { position: absolute; left: 20px; right: 20px; bottom: 4px; height: 3px; border-radius: 99px; background: var(--hair); overflow: hidden; }
+.bar-track i { display: block; height: 100%; width: 42%; border-radius: 99px; background: linear-gradient(90deg, transparent, var(--s3), #fff6ef, transparent); animation: bar-slide 1.5s ease-in-out infinite; }
+@keyframes bar-slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
 body.has-bar .foot { padding-bottom: 112px; }
 
 /* All the containers */
@@ -152,8 +235,9 @@ body.has-bar .foot { padding-bottom: 112px; }
 .search { width: 100%; height: 48px; border: 0; border-radius: 24px; padding: 0 16px 0 48px; background: rgba(0, 0, 0, 0.24); box-shadow: inset 0 0 0 1px var(--hair); font-size: var(--t1); }
 .search::placeholder { color: var(--muted); opacity: 1; }
 .seg { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-.seg button { height: 40px; padding: 0 12px; border: 0; border-radius: 20px; background: rgba(255, 240, 228, 0.1); cursor: pointer; }
+.seg button { height: 40px; padding: 0 12px; border: 0; border-radius: 20px; background: rgba(255, 240, 228, 0.1); cursor: pointer; transition: background-color 0.15s ease, transform 0.12s ease; }
 .seg button.on { background: var(--cta); color: var(--cta-ink); font-weight: 600; }
+.seg button:active { transform: scale(0.96); }
 .seg .n { margin-left: 8px; opacity: 0.75; }
 .stack + .stack { border-top: 1px solid var(--hair); }
 .stack-toggle { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 56px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
@@ -162,9 +246,10 @@ body.has-bar .foot { padding-bottom: 112px; }
 .stack-toggle small { font-size: var(--t0); font-weight: 400; color: var(--muted); margin-left: 8px; }
 .stack-toggle > span { font-size: var(--t0); color: var(--muted); }
 .stack-toggle > span.hot { color: var(--minor-t); }
-.stack-toggle svg { width: 20px; height: 20px; flex: none; transition: transform 0.15s; }
+.stack-toggle svg { width: 20px; height: 20px; flex: none; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
 .stack-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
-.stack-row { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 8px 0; cursor: pointer; }
+.stack-row { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 8px 8px; margin: 0 -8px; border-radius: 14px; cursor: pointer; transition: background-color 0.15s ease; animation: row-in 0.18s ease; }
+@keyframes row-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
 .stack-row:last-child { margin-bottom: 8px; }
 .sr-left { display: flex; align-items: center; gap: 16px; flex: 1; }
 .sr-info { flex: 1; }
@@ -179,10 +264,11 @@ body.has-bar .foot { padding-bottom: 112px; }
 .foot button { min-height: 48px; padding: 0 8px; border: 0; background: none; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 
 /* Sheets */
-.overlay { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; background: rgba(20, 6, 14, 0.55); animation: fade 0.16s; }
+.overlay { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; background: rgba(20, 6, 14, 0.55); cursor: pointer; animation: fade 0.16s; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { transform: translateY(24px); opacity: 0; } }
-.sheet { width: 100%; max-width: 560px; max-height: 90vh; max-height: 90dvh; display: flex; flex-direction: column; border-radius: 32px 32px 0 0; overflow: hidden; animation: rise 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+.sheet { width: 100%; max-width: 560px; max-height: 90vh; max-height: 90dvh; display: flex; flex-direction: column; border-radius: 32px 32px 0 0; overflow: hidden; cursor: default; animation: rise 0.22s cubic-bezier(0.22, 1, 0.36, 1); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+.sheet.dragging { transition: none; }
 .sheet:focus { outline: 0; }
 .overlay.still, .overlay.still .sheet { animation: none; }
 .sheet-handle { display: flex; justify-content: center; padding: 8px 0 0; }
@@ -250,9 +336,13 @@ body.has-bar .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
 @media (hover: hover) {
   .pill-btn:not(.cta):hover:not(:disabled), .circle-btn:hover { background: rgba(255, 240, 228, 0.26); }
   .pill-btn.cta:hover { filter: brightness(1.06); }
+  .up-row:hover, .stack-row:hover { background: rgba(255, 240, 228, 0.08); }
+  .up-row:hover .circle-btn svg { transform: translateY(-2px); }
+  .box:not(.gone):not(.hoisted):hover .box-inner { transform: translateY(-4px); }
+  .seg button:not(.on):hover { background: rgba(255, 240, 228, 0.18); }
 }
 @media (min-width: 800px) {
-  .hero { height: 560px; }
+  .hero { height: clamp(560px, 42vw, 720px); }
   .top { padding: 24px 32px 16px; } .count { padding: 0 32px; }
   main { padding: 0 32px; }
   main:not(.solo) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
@@ -266,7 +356,10 @@ body.has-bar .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, :root { transition: none !important; }
-  .overlay, .sheet { animation: none !important; }
+  .overlay, .sheet, .bar, .stack-row, .ok-ic,
+  .star, .beacon, .ripple, .lh-beam,
+  .beam-l, .beam-c, .beam-r, .box.hoisted .box-inner, .trolley-lamp, .bar-track i,
+  body.checking #checkBtn svg { animation: none !important; }
   .spin { animation-duration: 3s; }
 }
 </style>
@@ -289,26 +382,133 @@ body.has-bar .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
 
 <div class="lamps" aria-hidden="true"><i></i><i></i><i></i></div>
 <header class="hero">
-  <svg viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <svg viewBox="0 0 1600 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
-      <linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--s1)"/><stop offset=".55" stop-color="var(--s2)"/><stop offset=".82" stop-color="var(--s3)"/></linearGradient>
-      <radialGradient id="sun"><stop stop-color="#fff3da"/><stop offset=".16" stop-color="#ffe2b0" stop-opacity=".85"/><stop offset="1" stop-color="var(--s3)" stop-opacity="0"/></radialGradient>
-      <linearGradient id="sea" x2="0" y2="1"><stop stop-color="var(--s3)" stop-opacity=".85"/><stop offset=".5" stop-color="var(--s2)"/><stop offset="1" stop-color="var(--w)"/></linearGradient>
-      <linearGradient id="quay" x2="0" y2="1"><stop stop-color="var(--s2)"/><stop offset=".14" stop-color="var(--w)"/></linearGradient>
-      <linearGradient id="lit" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".34"/><stop offset=".18" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".3"/></linearGradient>
-      <pattern id="rib" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M1 0V8" stroke="#000" stroke-opacity=".17" stroke-width="2"/></pattern>
+      <linearGradient id="lh-beam" x1="0" x2="1" y1=".5" y2=".5">
+        <stop offset="0" stop-color="#fff4d4" stop-opacity=".42"/>
+        <stop offset=".55" stop-color="#ffe6b2" stop-opacity=".14"/>
+        <stop offset="1" stop-color="#ffe6b2" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="beam" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff2d6" stop-opacity=".28"/>
+        <stop offset=".5" stop-color="#ffe9c4" stop-opacity=".1"/>
+        <stop offset="1" stop-color="#ffe9c4" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="trolley-beam" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff8e4" stop-opacity=".36"/>
+        <stop offset=".58" stop-color="#ffe8b8" stop-opacity=".1"/>
+        <stop offset="1" stop-color="#ffe8b8" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="lit" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff6e0" stop-opacity=".36"/>
+        <stop offset=".16" stop-color="#ffdcb0" stop-opacity=".08"/>
+        <stop offset=".7" stop-opacity="0"/>
+        <stop offset="1" stop-color="#0f0712" stop-opacity=".42"/>
+      </linearGradient>
+      <linearGradient id="rim-x" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#0f0712" stop-opacity=".22"/>
+        <stop offset=".16" stop-opacity="0"/>
+        <stop offset=".84" stop-opacity="0"/>
+        <stop offset="1" stop-color="#ffdca8" stop-opacity=".24"/>
+      </linearGradient>
+      <linearGradient id="spreader-hi" x2="0" y2="1">
+        <stop offset="0" stop-color="#5d4248" stop-opacity=".95"/>
+        <stop offset=".38" stop-color="#282026"/>
+        <stop offset="1" stop-color="#171217"/>
+      </linearGradient>
+      <radialGradient id="box-ao">
+        <stop offset="0" stop-color="#08040a" stop-opacity=".55"/>
+        <stop offset=".7" stop-color="#08040a" stop-opacity=".22"/>
+        <stop offset="1" stop-color="#08040a" stop-opacity="0"/>
+      </radialGradient>
+      <pattern id="rib" width="9" height="8" patternUnits="userSpaceOnUse">
+        <path d="M1 0V8" stroke="#000" stroke-opacity=".26" stroke-width="2.2"/>
+        <path d="M3.4 0V8" stroke="#fff4e0" stroke-opacity=".1" stroke-width="1"/>
+      </pattern>
+      <filter id="glow-soft" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="2.6"/>
+      </filter>
     </defs>
-    <path fill="url(#sky)" d="M0-200H1600V480H0z"/>
-    <circle cx="960" cy="440" r="330" fill="url(#sun)"/>
-    <g fill="var(--s2)" opacity=".6"><path d="M0 446h210l18-22h92l16 22h290v14H0zM1090 446h70v-22h180v22h260v14h-510z"/><path d="M118 446V330h7v116zM60 334h150v6H60zM150 446V340h6v106zM1420 446V316h7v130zM1330 320h200v6h-200zM1466 446V326h6v120z"/></g>
-    <path fill="url(#sea)" d="M0 458H1600V600H0z"/>
-    <g fill="#fff0cf" opacity=".5"><path d="M890 470h140v2H890zM860 484h210v2H860zM910 498h90v2h-90zM870 512h150v2H870z"/></g>
-    <g fill="var(--w)"><path d="M1130 470l22 40h330l40-40h-92v-34h-44v34z"/><path d="M1180 438h52v32h-52zM1238 438h52v32h-52zM1296 438h52v32h-52zM1209 404h52v32h-52z" opacity=".8"/></g>
-    <path fill="url(#quay)" d="M0 536H1600V600H0z"/>
-    <g fill="none" stroke="var(--w)"><path stroke-width="12" d="M584 540V236M1016 540V236"/><path stroke-width="16" d="M540 236H1060"/><path stroke-width="5" d="M584 300l48-56M1016 300l-48-56"/></g>
-    <g fill="#fff3da"><circle cx="640" cy="250" r="5"/><circle cx="960" cy="250" r="5"/></g>
-    <g opacity=".22" fill="#ffe9c4"><path d="M640 250l-70 286h150zM960 250l-80 286h150z"/></g>
-    <path d="M610 540h380l24 8H586z" opacity=".35"/>
+
+    <!-- Layer 1: Generated dusk & calm harbour artwork (pixel-aligned 1600x800) -->
+    <image class="bg-dusk" href="/assets/harbour-dusk.webp" x="0" y="0" width="1600" height="800" preserveAspectRatio="none"/>
+    <image class="bg-calm" href="/assets/harbour-calm.webp" x="0" y="0" width="1600" height="800" preserveAspectRatio="none"/>
+
+    <!-- Layer 2: Calibrated ambient light overlays -->
+    <g class="stars" fill="#fff8ea">
+      <circle class="star" style="--d:4.2s;--dl:0s" cx="152" cy="128" r="1.3"/>
+      <circle class="star" style="--d:5.1s;--dl:.8s" cx="318" cy="166" r="1.1"/>
+      <circle class="star" style="--d:3.8s;--dl:1.4s" cx="468" cy="108" r="1.5"/>
+      <circle class="star" style="--d:4.7s;--dl:.4s" cx="624" cy="142" r="1.2"/>
+      <circle class="star" style="--d:5.6s;--dl:1.9s" cx="764" cy="96" r="1.4"/>
+      <circle class="star" style="--d:4.0s;--dl:.6s" cx="908" cy="134" r="1.1"/>
+      <circle class="star" style="--d:5.3s;--dl:2.1s" cx="1056" cy="104" r="1.5"/>
+      <circle class="star" style="--d:4.4s;--dl:1.1s" cx="1212" cy="156" r="1.2"/>
+      <circle class="star" style="--d:5.8s;--dl:.3s" cx="1364" cy="112" r="1.4"/>
+      <circle class="star" style="--d:4.6s;--dl:1.7s" cx="1488" cy="148" r="1.3"/>
+    </g>
+
+    <!-- Lighthouse sweeping beam anchored at painted lantern (371, 470) -->
+    <polygon class="lh-beam" fill="url(#lh-beam)" points="371,470 695,428 695,500"/>
+    <circle class="beacon" style="--dl:0.2s" cx="371" cy="470" r="6" fill="#fff6d6" filter="url(#glow-soft)"/>
+
+    <!-- Subtle shimmering sun reflection streaks on the harbour water -->
+    <g fill="#fff1d2">
+      <rect class="ripple" style="--d:5.4s;--dl:0s" x="984" y="560" width="76" height="2" rx="1"/>
+      <rect class="ripple" style="--d:6.7s;--dl:-1.2s" x="968" y="576" width="108" height="2" rx="1"/>
+      <rect class="ripple" style="--d:5.9s;--dl:-2.4s" x="990" y="594" width="66" height="1.8" rx=".9"/>
+      <rect class="ripple" style="--d:7.6s;--dl:-0.7s" x="974" y="614" width="96" height="1.8" rx=".9"/>
+      <rect class="ripple" style="--d:6.3s;--dl:-3.1s" x="994" y="636" width="58" height="1.6" rx=".8"/>
+      <rect class="ripple" style="--d:7.1s;--dl:-1.8s" x="978" y="658" width="84" height="1.6" rx=".8"/>
+      <rect class="ripple" style="--d:8.2s;--dl:-0.4s" x="998" y="678" width="48" height="1.4" rx=".7"/>
+    </g>
+
+    <!-- Aviation & masthead warning beacons anchored to painted peaks -->
+    <g fill="#ffc799">
+      <circle class="beacon" style="--dl:0.4s" cx="475" cy="229" r="2.6"/>
+      <circle class="beacon" style="--dl:1.8s" cx="1124" cy="229" r="2.6"/>
+      <circle class="beacon" style="--dl:0.9s" cx="1241" cy="442" r="2.2"/>
+      <circle class="beacon" style="--dl:2.2s" cx="1475" cy="405" r="2.2"/>
+    </g>
+
+    <!-- Volumetric gantry floodlights hanging from the 3 inner painted lamps -->
+    <g style="pointer-events:none">
+      <polygon class="beam beam-l" fill="url(#beam)" points="602,335 524,738 688,738"/>
+      <polygon class="beam beam-c" fill="url(#beam)" points="798,335 714,738 882,738"/>
+      <polygon class="beam beam-r" fill="url(#beam)" points="992,335 908,738 1074,738"/>
+    </g>
+
+    <!-- Layer 3: Motorized gantry trolley, paired steel cables & ISO spreader (rail y=330) -->
+    <g id="trolley" style="transform:translateX(800px)">
+      <polygon class="trolley-beam" fill="url(#trolley-beam)" points="0,350 -86,730 86,730"/>
+      <!-- 4 paired steel hoist cables emerging directly from left/right pulley blocks (x=±51) -->
+      <rect id="cableL1" x="-55.3" y="346" width="2.6" height="1" fill="#1f171f" opacity=".85" style="transform:scaleY(40)"/>
+      <rect id="cableL2" x="-48.6" y="346" width="1.2" height="1" fill="#f7cf9a" opacity=".7" style="transform:scaleY(40)"/>
+      <rect id="cableR1" x="47.4" y="346" width="1.2" height="1" fill="#f7cf9a" opacity=".7" style="transform:scaleY(40)"/>
+      <rect id="cableR2" x="52.7" y="346" width="2.6" height="1" fill="#1f171f" opacity=".85" style="transform:scaleY(40)"/>
+      <!-- Wide steel bogie cross-beam & pulley blocks hugging the crane girder rail (y=330..346) -->
+      <rect x="-64" y="330" width="128" height="10" rx="2.5" fill="#211920" stroke="#0d090d" stroke-width="1.2"/>
+      <rect x="-60" y="338" width="18" height="10" rx="2" fill="#2a2028" stroke="#0d090d" stroke-width="1"/>
+      <rect x="42" y="338" width="18" height="10" rx="2" fill="#2a2028" stroke="#0d090d" stroke-width="1"/>
+      <rect x="-26" y="325" width="52" height="18" rx="3" fill="#231a22" stroke="#0d090d" stroke-width="1.2"/>
+      <circle cx="-51" cy="343" r="2.2" fill="#8b6f6a"/>
+      <circle cx="51" cy="343" r="2.2" fill="#8b6f6a"/>
+      <circle cx="-16" cy="334" r="3" fill="#7a6167"/>
+      <circle cx="16" cy="334" r="3" fill="#7a6167"/>
+      <circle class="trolley-lamp" cx="0" cy="343" r="3" fill="#fff0c8"/>
+      <!-- Detailed ISO spreader beam with amber hazard ends & twist-lock guides -->
+      <g id="spreader" style="transform:translateY(386px)">
+        <rect x="-68" y="-6" width="136" height="9" rx="2" fill="url(#spreader-hi)" stroke="#0d090d" stroke-width="1"/>
+        <rect x="-68" y="-6" width="13" height="9" rx="1.5" fill="#e9a94f" opacity=".92"/>
+        <rect x="55" y="-6" width="13" height="9" rx="1.5" fill="#e9a94f" opacity=".92"/>
+        <path fill="#1e171d" d="M-68 3h10l-3 8h-7zM58 3h10v8h-7z"/>
+        <rect x="-18" y="-11" width="36" height="5.5" rx="1.5" fill="#261d24"/>
+        <circle class="spreader-led" cx="-7" cy="-1.5" r="1.7"/>
+        <circle class="spreader-led" cx="7" cy="-1.5" r="1.7"/>
+      </g>
+    </g>
+
+    <!-- Interactive shipping containers resting on the concrete quay bay -->
     <g id="boxes"></g>
   </svg>
   <div class="top"><b>updock</b><button class="pill-btn glass blur" id="checkBtn" type="button"></button></div>
@@ -495,6 +695,7 @@ let batchOpen = false;
 let schedOpen = false;
 let schedChoice = null;
 let schedCustom = "";
+let hoverBox = null;
 
 try { filter = localStorage.getItem("updock.filter") || "all"; } catch (e) {}
 try { document.documentElement.dataset.mood = localStorage.getItem("updock.mood") || ""; } catch (e) {}
@@ -651,8 +852,44 @@ const miniHtml = (c, small) => `<span class="mini${small ? "-sm" : ""}" style="-
    ones above come down. */
 const quay = { cols: [[], [], []], els: new Map() };
 const SLOTS = 9;
-const X = (col) => 616 + col * 125;
-const Y = (row) => 480 - row * 58;
+const BOX_W = 140;
+const BOX_H = 66;
+const LIFT_PX = 78;
+const X = (col) => 576 + col * 154;
+const Y = (row) => 656 - row * 70;
+
+function updateCrane() {
+  const trolley = $("#trolley"), spreader = $("#spreader");
+  const cables = ["#cableL1", "#cableL2", "#cableR1", "#cableR2"].map((s) => $(s));
+  if (!trolley || !spreader || cables.some((el) => !el)) return;
+  let targetCol = -1, hoistY = 386, mode = "";
+  let hoistedName = null;
+  quay.cols.forEach((col, i) => col.forEach((n, j) => {
+    const el = quay.els.get(n);
+    if (el && el.classList.contains("hoisted")) {
+      targetCol = i;
+      hoistY = Math.max(386, Y(j) - LIFT_PX - 3);
+      mode = "hoisting";
+      hoistedName = n;
+    }
+  }));
+  if (!mode) {
+    const focusName = hoverBox || detailName;
+    if (focusName) {
+      quay.cols.forEach((col, i) => {
+        if (col.includes(focusName)) { targetCol = i; hoistY = 404; mode = "ready"; }
+      });
+    }
+  }
+  const tx = targetCol >= 0 ? X(targetCol) + BOX_W / 2 : 800;
+  trolley.style.transform = `translateX(${tx}px)`;
+  trolley.classList.toggle("hoisting", mode === "hoisting");
+  trolley.classList.toggle("ready", mode === "ready");
+  spreader.style.transform = `translateY(${hoistY}px)`;
+  const cableLen = Math.max(1, hoistY - 346);
+  for (const c of cables) c.style.transform = `scaleY(${cableLen})`;
+  if (!hoistedName && mode === "") trolley.classList.remove("hoisting", "ready");
+}
 
 function drawBoxes(updates) {
   const host = $("#boxes"), first = !quay.ready;
@@ -671,9 +908,10 @@ function drawBoxes(updates) {
     if (want.includes(n)) return true;
     const el = quay.els.get(n);
     quay.els.delete(n);
+    el.classList.remove("hoisted");
     el.classList.add("gone");
-    place(el, X(i) + 520, Y(j) - 64);
-    setTimeout(() => el.remove(), 900);
+    place(el, X(i) + 640, Y(j) - 120);
+    setTimeout(() => el.remove(), 1100);
     return false;
   }));
   for (const n of want) {
@@ -684,19 +922,35 @@ function drawBoxes(updates) {
     el.setAttribute("class", "box");
     if (n !== "+") el.dataset.openDetail = n;
     const label = n.length > 14 ? n.slice(0, 12) + "…" : n;
-    el.innerHTML = ["", "url(#rib)", "url(#lit)"].map((f) => `<rect width="118" height="55" rx="3" fill="${f}"/>`).join("")
-      + `<text x="59" y="33" text-anchor="middle" stroke="#000" stroke-opacity=".35" stroke-width="3" paint-order="stroke">${esc(label)}</text>`;
+    el.innerHTML = `<g class="box-inner">`
+      + `<rect x="3" y="6" width="${BOX_W - 4}" height="${BOX_H - 2}" rx="4" fill="#09040b" opacity=".36"/>`
+      + `<rect class="box-fill" width="${BOX_W}" height="${BOX_H}" rx="4"/>`
+      + `<rect width="${BOX_W}" height="${BOX_H}" rx="4" fill="url(#rib)"/>`
+      + `<rect width="${BOX_W}" height="6" rx="3" fill="#0b060d" opacity=".2"/>`
+      + `<rect y="${BOX_H - 6}" width="${BOX_W}" height="6" rx="3" fill="#0b060d" opacity=".34"/>`
+      + `<rect width="${BOX_W}" height="${BOX_H}" rx="4" fill="url(#lit)"/>`
+      + `<rect width="${BOX_W}" height="${BOX_H}" rx="4" fill="url(#rim-x)"/>`
+      + `<rect width="${BOX_W}" height="${BOX_H}" rx="4" fill="none" stroke="#140c14" stroke-opacity=".55" stroke-width="1.4"/>`
+      + `<rect x="0" y="0" width="10" height="9" rx="1.5" fill="#0f0910" opacity=".42"/>`
+      + `<rect x="${BOX_W - 10}" y="0" width="10" height="9" rx="1.5" fill="#0f0910" opacity=".42"/>`
+      + `<rect x="0" y="${BOX_H - 9}" width="10" height="9" rx="1.5" fill="#0f0910" opacity=".48"/>`
+      + `<rect x="${BOX_W - 10}" y="${BOX_H - 9}" width="10" height="9" rx="1.5" fill="#0f0910" opacity=".48"/>`
+      + `<circle cx="5" cy="4.5" r="1.5" fill="#ffe9c8" opacity=".48"/><circle cx="${BOX_W - 5}" cy="4.5" r="1.5" fill="#ffe9c8" opacity=".48"/>`
+      + `<text x="${BOX_W / 2}" y="${BOX_H / 2 + 6}" text-anchor="middle" stroke="#0d060e" stroke-opacity=".52" stroke-width="3.6" paint-order="stroke">${esc(label)}</text>`
+      + `</g>`;
     host.append(el);
     quay.els.set(n, el);
     if (!first) { place(el, X(i), Y(quay.cols[i].length - 1) - 240); el.style.opacity = 0; el.getBoundingClientRect(); el.style.opacity = ""; }
   }
   quay.cols.forEach((col, i) => col.forEach((n, j) => {
     const el = quay.els.get(n), c = byName.get(n);
-    el.firstChild.setAttribute("fill", c ? colorOf(c) : "var(--w)");
+    el.querySelector(".box-fill").setAttribute("fill", c ? colorOf(c) : "var(--w)");
     if (!c) el.querySelector("text").textContent = "+ " + (order.length - room);
     const lifted = c?.job?.state === "running" && j === col.length - 1;
-    place(el, X(i), Y(j) - (lifted ? 64 : 0));
+    el.classList.toggle("hoisted", !!lifted);
+    place(el, X(i), Y(j) - (lifted ? LIFT_PX : 0));
   }));
+  updateCrane();
 }
 
 /* Name, versions and one button; notes and the rest are one tap away. */
@@ -739,7 +993,7 @@ function barHtml(safe) {
   const jobs = data.containers.filter((c) => c.job && ["queued", "running"].includes(c.job.state));
   if (jobs.length) {
     const c = jobs.find((x) => x.job.state === "running") || jobs[0];
-    return `<div class="bar-run"><span class="spin"></span><div><b>${esc(c.name)}</b><span>${esc(c.job.msg || T.queued)} · ${esc(T.bar_left(jobs.length - 1))}</span></div></div>`;
+    return `<div class="bar-run"><span class="spin"></span><div><b>${esc(c.name)}</b><span>${esc(c.job.msg || T.queued)} · ${esc(T.bar_left(jobs.length - 1))}</span></div><div class="bar-track" aria-hidden="true"><i></i></div></div>`;
   }
   return safe.length
     ? `<button class="pill-btn cta" id="allBtn" type="button">${icon("up")}<span>${esc(T.update_safe(safe.length))}</span></button>` : "";
@@ -999,6 +1253,7 @@ function renderSheets() {
   const focused = same && host.contains(document.activeElement)
     ? [...host.querySelectorAll(FOCUSABLE)].indexOf(document.activeElement) : -1;
   sheetKey = key;
+  updateCrane();
   if (closing && history.state?.sheet) history.back();
   document.body.style.overflow = key ? "hidden" : "";
   if (!setHtml(host, html)) return;
@@ -1023,6 +1278,9 @@ function render() {
   const root = document.documentElement;
 
   root.dataset.mood = updates.length ? "" : "calm";
+  const tc = $('meta[name="theme-color"]');
+  if (tc) tc.content = updates.length ? "#2c1030" : "#0b2b3a";
+  document.body.classList.toggle("checking", !!data.checking);
   try { localStorage.setItem("updock.mood", root.dataset.mood); } catch (e) {}
   drawBoxes(updates);
 
@@ -1034,7 +1292,7 @@ function render() {
 
   const cb = $("#checkBtn");
   cb.disabled = data.checking || busyLocal.has("check:");
-  cb.textContent = data.checking ? T.running : T.check;
+  setHtml(cb, `${icon("refresh")}<span>${esc(data.checking ? T.running : T.check)}</span>`);
 
   const safeRows = listed.filter((c) => !isRisky(c)).sort(byName);
   const riskRows = listed.filter(isRisky).sort(byName);
@@ -1163,20 +1421,47 @@ document.addEventListener("click", (e) => {
   }
 
   const detEl = e.target.closest("[data-open-detail]");
-  if (detEl) {
-    detailName = detEl.dataset.openDetail;
-    majorConfirmed = false;
-    rollbackConfirm = null;
-    batchOpen = false;
-    schedOpen = false;
-    return renderSheets();
-  }
+  if (detEl) return openDetail(detEl.dataset.openDetail);
 });
 
-document.addEventListener("keydown", (e) => {
-  if ((e.key === "Enter" || e.key === " ") && e.target.matches?.(".stack-row, .up-row")) {
+function openDetail(name) {
+  detailName = name;
+  majorConfirmed = false;
+  rollbackConfirm = null;
+  batchOpen = false;
+  schedOpen = false;
+  renderSheets();
+}
+
+/* iOS Safari / WebKit does not reliably fire synthetic click on SVG <g> or backdrop <div>. */
+let touchTap = null;
+document.addEventListener("pointerdown", (e) => {
+  if (e.pointerType !== "touch") return;
+  const box = e.target.closest(".box[data-open-detail]");
+  if (box) {
+    touchTap = { kind: "box", name: box.dataset.openDetail, id: e.pointerId, x: e.clientX, y: e.clientY };
+  } else if (e.target.matches?.(".overlay[data-close-sheet]")) {
+    touchTap = { kind: "close", id: e.pointerId, x: e.clientX, y: e.clientY };
+  } else {
+    touchTap = null;
+  }
+});
+document.addEventListener("pointerup", (e) => {
+  if (!touchTap || e.pointerId !== touchTap.id) return;
+  const tap = touchTap;
+  touchTap = null;
+  if (Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 12) {
     e.preventDefault();
-    return e.target.click();
+    if (tap.kind === "box") openDetail(tap.name);
+    else if (tap.kind === "close") closeSheet();
+  }
+});
+document.addEventListener("pointercancel", () => { touchTap = null; });
+
+document.addEventListener("keydown", (e) => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches?.(".stack-row, .up-row, .box")) {
+    e.preventDefault();
+    return e.target.dataset.openDetail ? openDetail(e.target.dataset.openDetail) : e.target.click();
   }
   if (e.key === "Tab" && sheetKey) {  // keep the keyboard inside the sheet
     const els = [...$("#sheetHost").querySelectorAll(FOCUSABLE)];
@@ -1193,11 +1478,27 @@ document.addEventListener("keydown", (e) => {
 history.replaceState(null, "");
 window.addEventListener("popstate", () => { if (sheetKey) closeSheet(); });
 
+/* Hovering a container or update line guides the crane trolley over it. */
+document.addEventListener("pointerover", (e) => {
+  if (e.pointerType !== "mouse") return;
+  const target = e.target.closest(".box[data-open-detail], .up-row[data-open-detail]");
+  const next = target ? target.dataset.openDetail : null;
+  if (next && next !== hoverBox) { hoverBox = next; updateCrane(); }
+});
+document.addEventListener("pointerout", (e) => {
+  if (e.pointerType !== "mouse" || !hoverBox) return;
+  const from = e.target.closest(".box[data-open-detail], .up-row[data-open-detail]");
+  const to = e.relatedTarget?.closest?.(".box[data-open-detail], .up-row[data-open-detail]");
+  if (from && !to) { hoverBox = null; updateCrane(); }
+});
+
 /* Drag a sheet down by its top to close it. */
 let drag = null;
 document.addEventListener("pointerdown", (e) => {
   if (window.innerWidth >= 800 || !e.target.closest(".sheet-handle, .sheet-head") || e.target.closest("button")) return;
   drag = { y: e.clientY, id: e.pointerId, dy: 0 };
+  const sheet = $("#sheetHost .sheet");
+  if (sheet) sheet.classList.add("dragging");
 });
 document.addEventListener("pointermove", (e) => {
   if (!drag || e.pointerId !== drag.id) return;
@@ -1209,13 +1510,14 @@ for (const end of ["pointerup", "pointercancel"]) document.addEventListener(end,
   if (!drag || e.pointerId !== drag.id) return;
   const close = end === "pointerup" && drag.dy > 80;
   drag = null;
-  if (close) return closeSheet();
   const sheet = $("#sheetHost .sheet");
+  if (sheet) sheet.classList.remove("dragging");
+  if (close) return closeSheet();
   if (sheet) sheet.style.transform = "";
 });
 
 $("#title").textContent = T.loading;
-$("#checkBtn").textContent = T.check;
+setHtml($("#checkBtn"), `${icon("refresh")}<span>${esc(T.check)}</span>`);
 $("#stacksTitle").textContent = T.stacks_title;
 $("#riskTitle").textContent = T.risk_title;
 $("#riskHelp").textContent = T.risk_help;

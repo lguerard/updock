@@ -1523,6 +1523,12 @@ def finish_self_job():
 UI_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui.html")
 FONTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")
 FONTS = ("barlow-400", "barlow-600", "barlow-700", "barlow-condensed-700")
+ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
+ASSETS = {
+    "harbour-dusk.webp": "image/webp",
+    "harbour-calm.webp": "image/webp",
+    "icon-192.png": "image/png",
+}
 
 
 def pretty(version):
@@ -1643,6 +1649,11 @@ class Handler(BaseHTTPRequestHandler):
         if path in [f"/fonts/{name}.woff2" for name in FONTS]:
             with open(os.path.join(FONTS_DIR, path.rsplit("/", 1)[1]), "rb") as f:
                 return self._reply(200, f.read(), "font/woff2", cache="max-age=604800")
+        if path.startswith("/assets/"):
+            name = path[8:]
+            if name in ASSETS:
+                with open(os.path.join(ASSETS_DIR, name), "rb") as f:
+                    return self._reply(200, f.read(), ASSETS[name], cache="max-age=604800")
         if path not in ("/", "/api/state"):
             return self._reply(404, "not found")
         if not self._authorized():
